@@ -1,0 +1,247 @@
+name: Publish verified KYNTHARA FemBot snapshot
+
+on:
+  push:
+    branches:
+      - publication-bootstrap
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-verified-fembot-snapshot
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SOURCE_REPO: willa-profile/private-fembot
+      TARGET_REPO: willa-profile/kynthara-fembot
+      ARTIFACT_ID: '17231852257'
+      SOURCE_RUN_ID: '50307761660'
+      EXPECTED_SOURCE_SHA: '9c645a460de36592564462eadd2ab4109f9ef338'
+      EXPECTED_SNAPSHOT_SHA: '1cc49757ff77746c1f68383bf82debf52d2f56e9'
+      EXPECTED_ZIP_SHA256: '4b7e19b13029d9f17b3f85365553754c6646502761637ec588a4615ab4945d6a'
+      EXPECTED_FILES: '271'
+      EXPECTED_TARGET_SHA: 'e1fbd73219f07e682312e609d8b73c00c14533f1'
+      OWNER_NAME: willa-profile
+      OWNER_EMAIL: 355326346+willa-profile@users.noreply.github.com
+
+    steps:
+      - name: Check out temporary publisher branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: publication-bootstrap
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Node.js 24.15.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.15.0'
+
+      - name: Download and verify the existing private snapshot artifact
+        env:
+          SOURCE_REPO_READ_TOKEN: ${{ secrets.SOURCE_REPO_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SOURCE_REPO_READ_TOKEN:-}" ]; then
+            echo "::error::SOURCE_REPO_READ_TOKEN is missing or empty"
+            exit 1
+          fi
+
+          WORK="$RUNNER_TEMP/kynthara-publication"
+          OUTER="$WORK/artifact"
+          SNAPSHOT="$WORK/snapshot"
+          mkdir -p "$OUTER" "$SNAPSHOT"
+          umask 077
+          AUTH_CONFIG="$WORK/github-auth.curl"
+          printf 'header = "Authorization: Bearer %s"\n' "$SOURCE_REPO_READ_TOKEN" > "$AUTH_CONFIG"
+          unset SOURCE_REPO_READ_TOKEN
+
+          API="https://api.github.com/repos/$SOURCE_REPO/actions/artifacts/$ARTIFACT_ID"
+          curl --fail --silent --show-error --config "$AUTH_CONFIG" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" "$API" -o "$WORK/metadata.json"
+
+          jq -e \
+            --arg name "uwu-fembot-public-snapshot" \
+            --argjson id "$ARTIFACT_ID" \
+            --argjson run "$SOURCE_RUN_ID" \
+            --arg sha "$EXPECTED_SOURCE_SHA" \
+            '.id == $id and .name == $name and .expired == false and
+             .workflow_run.id == $run and .workflow_run.head_sha == $sha' \
+            "$WORK/metadata.json" >/dev/null
+
+          curl --fail --location --silent --show-error --config "$AUTH_CONFIG" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$SOURCE_REPO/actions/artifacts/$ARTIFACT_ID/zip" \
+            -o "$WORK/actions-artifact.zip"
+          rm -f "$AUTH_CONFIG"
+
+          unzip -q "$WORK/actions-artifact.zip" -d "$OUTER"
+          test -f "$OUTER/uwu-fembot-public-snapshot.zip"
+          test -f "$OUTER/snapshot-manifest.json"
+
+          ACTUAL_SHA="$(sha256sum "$OUTER/uwu-fembot-public-snapshot.zip" | awk '{print $1}')"
+          test "$ACTUAL_SHA" = "$EXPECTED_ZIP_SHA256"
+
+          MANIFEST="$OUTER/snapshot-manifest.json" node <<'NODE'
+          const fs = require('node:fs');
+          const m = JSON.parse(fs.readFileSync(process.env.MANIFEST, 'utf8'));
+          const expected = {
+            sourceCommitSha: '9c645a460de36592564462eadd2ab4109f9ef338',
+            snapshotCommitSha: '1cc49757ff77746c1f68383bf82debf52d2f56e9',
+            gitleaksVersion: '8.28.0',
+            trackedFiles: 271,
+            zipSha256: '4b7e19b13029d9f17b3f85365553754c6646502761637ec588a4615ab4945d6a',
+            verificationStatus: 'passed',
+          };
+          for (const [key, value] of Object.entries(expected)) {
+            if (m[key] !== value) throw new Error(`Manifest mismatch: ${key}`);
+          }
+          NODE
+
+          unzip -q "$OUTER/uwu-fembot-public-snapshot.zip" -d "$SNAPSHOT"
+          FILE_COUNT="$(find "$SNAPSHOT" -type f | wc -l | tr -d '[:space:]')"
+          test "$FILE_COUNT" = "$EXPECTED_FILES"
+          test -f "$SNAPSHOT/.github/workflows/ci.yml"
+          test ! -e "$SNAPSHOT/.github/workflows/prepare-public-snapshot.yml"
+          test ! -e "$SNAPSHOT/.github/workflows/publish-verified-snapshot.yml"
+          test ! -e "$SNAPSHOT/.privacy-denylist"
+          test ! -e "$SNAPSHOT/.env"
+          test ! -e "$SNAPSHOT/.git"
+          test -f "$SNAPSHOT/.env.example"
+
+          if find "$SNAPSHOT" -name .git -o -name .privacy-denylist | grep -q .; then
+            echo "::error::Private Git metadata or denylist found in snapshot"
+            exit 1
+          fi
+
+          echo "SNAPSHOT_DIR=$SNAPSHOT" >> "$GITHUB_ENV"
+          echo "Verified existing artifact SHA-256=$ACTUAL_SHA; files=$FILE_COUNT"
+
+      - name: Run project checks without any credentials
+        run: |
+          set -euo pipefail
+          TEST_DIR="$RUNNER_TEMP/kynthara-test-tree"
+          mkdir -p "$TEST_DIR"
+          cp -a "$SNAPSHOT_DIR/." "$TEST_DIR/"
+          cd "$TEST_DIR"
+          npm ci --no-audit --no-fund
+          npm run check
+          npm test
+
+      - name: Publish one owner-authored root commit
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          REMOTE="https://github.com/$TARGET_REPO.git"
+          HEADS="$(git ls-remote --heads "$REMOTE")"
+          MAIN_SHA="$(printf '%s\n' "$HEADS" | awk '$2 == "refs/heads/main" {print $1}')"
+          if [ "$MAIN_SHA" != "$EXPECTED_TARGET_SHA" ]; then
+            echo "::error::Target main changed; expected $EXPECTED_TARGET_SHA, got ${MAIN_SHA:-missing}"
+            exit 1
+          fi
+          UNEXPECTED="$(printf '%s\n' "$HEADS" | awk '$2 != "refs/heads/main" && $2 != "refs/heads/publication-bootstrap" && NF {print $2}')"
+          if [ -n "$UNEXPECTED" ]; then
+            echo "::error::Unexpected target branches: $UNEXPECTED"
+            exit 1
+          fi
+
+          PUBLISH_DIR="$RUNNER_TEMP/kynthara-publish-tree"
+          mkdir -p "$PUBLISH_DIR"
+          cp -a "$SNAPSHOT_DIR/." "$PUBLISH_DIR/"
+          cd "$PUBLISH_DIR"
+          git init -q --initial-branch=main
+          git add -A
+          TREE_SHA="$(git write-tree)"
+
+          COMMIT_SHA="$(
+            GIT_AUTHOR_NAME="$OWNER_NAME" \
+            GIT_AUTHOR_EMAIL="$OWNER_EMAIL" \
+            GIT_COMMITTER_NAME="$OWNER_NAME" \
+            GIT_COMMITTER_EMAIL="$OWNER_EMAIL" \
+            git commit-tree "$TREE_SHA" -m "Initial public release"
+          )"
+          git update-ref refs/heads/main "$COMMIT_SHA"
+
+          COMMIT_COUNT="$(git rev-list --count HEAD)"
+          PARENTS="$(git cat-file -p "$COMMIT_SHA" | grep -c '^parent ' || true)"
+          AUTHOR="$(git show -s --format='%an <%ae>' "$COMMIT_SHA")"
+          COMMITTER="$(git show -s --format='%cn <%ce>' "$COMMIT_SHA")"
+          test "$COMMIT_COUNT" = "1"
+          test "$PARENTS" = "0"
+          test "$AUTHOR" = "$OWNER_NAME <$OWNER_EMAIL>"
+          test "$COMMITTER" = "$OWNER_NAME <$OWNER_EMAIL>"
+
+          git remote add origin "$REMOTE"
+          cat > "$RUNNER_TEMP/git-askpass.sh" <<'ASKPASS'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' 'x-access-token' ;;
+            *Password*) printf '%s\n' "$GITHUB_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          ASKPASS
+          chmod 700 "$RUNNER_TEMP/git-askpass.sh"
+
+          GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
+            git push --force-with-lease="refs/heads/main:$EXPECTED_TARGET_SHA" \
+            origin refs/heads/main:refs/heads/main
+
+          echo "PUBLISHED_SHA=$COMMIT_SHA" >> "$GITHUB_ENV"
+          echo "PUBLISHED_TREE_SHA=$TREE_SHA" >> "$GITHUB_ENV"
+          echo "Published root commit $COMMIT_SHA with owner-only author and committer"
+
+      - name: Clone and verify the public repository
+        run: |
+          set -euo pipefail
+          VERIFY="$RUNNER_TEMP/kynthara-public-verify"
+          git clone --quiet --branch main --single-branch \
+            "https://github.com/$TARGET_REPO.git" "$VERIFY"
+          cd "$VERIFY"
+
+          CLONE_TREE="$(git rev-parse 'HEAD^{tree}')"
+          COMMIT_COUNT="$(git rev-list --count HEAD)"
+          PARENTS="$(git cat-file -p HEAD | grep -c '^parent ' || true)"
+          FILE_COUNT="$(git ls-files | wc -l | tr -d '[:space:]')"
+          AUTHOR="$(git show -s --format='%an <%ae>' HEAD)"
+          COMMITTER="$(git show -s --format='%cn <%ce>' HEAD)"
+
+          test "$CLONE_TREE" = "$PUBLISHED_TREE_SHA"
+          test "$COMMIT_COUNT" = "1"
+          test "$PARENTS" = "0"
+          test "$FILE_COUNT" = "$EXPECTED_FILES"
+          test "$AUTHOR" = "$OWNER_NAME <$OWNER_EMAIL>"
+          test "$COMMITTER" = "$OWNER_NAME <$OWNER_EMAIL>"
+          test -f .github/workflows/ci.yml
+          test ! -e .github/workflows/prepare-public-snapshot.yml
+          test ! -e .github/workflows/publish-verified-snapshot.yml
+          test ! -e .privacy-denylist
+          test ! -e .env
+
+          npm ci --no-audit --no-fund
+          npm run check
+          npm test
+
+          echo "Verified public tree=$CLONE_TREE; commits=$COMMIT_COUNT; files=$FILE_COUNT"
+          echo "Note: public ci.yml has no workflow_dispatch trigger; GITHUB_TOKEN pushes do not auto-trigger push workflows."
+
+      - name: Delete temporary publisher branch
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error -X DELETE \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$TARGET_REPO/git/refs/heads/publication-bootstrap"
+          echo "Temporary publisher branch deleted."
