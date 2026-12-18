@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 2,
+  "synthetic": true,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "endpoint": "http://127.0.0.1:11434",
+  "endpointKind": "loopback",
+  "model": "qwen3:1.7b",
+  "runtime": {
+    "node": "24.15.0",
+    "required": "^24.15.0 || ^26.0.0",
+    "supported": true
+  },
+  "hardware": {
+    "label": "example laptop, 16 GB RAM, no discrete GPU",
+    "note": "Not measured by this script: record RAM peak and CPU load on the target machine."
+  },
+  "protocol": {
+    "temperature": 0.4,
+    "seed": 20260101,
+    "keepAlive": "10m",
+    "numCtx": 4096,
+    "numPredict": 220,
+    "numThread": "auto",
+    "timeoutMs": 30000,
+    "warmRunsPerScenario": 3,
+    "streaming": "application/x-ndjson"
+  },
+  "ollamaPs": [],
+  "scenarios": [
+    {
+      "id": "ru-casual",
+      "label": "Russian casual conversation",
+      "heuristic": "non-empty answer between 6 and 300 characters",
+      "coldStart": {
+        "status": "confirmed-cold",
+        "detail": "ps no longer lists the model",
+        "coldMeasurementValid": true
+      },
+      "cold": {
+        "ok": true,
+        "latencyMs": 737.7,
+        "timeToFirstTokenMs": 183.7,
+        "tokensPerSecond": 13.6,
+        "tokensPerSecondObserved": 18.05,
+        "answerChars": 88,
+        "metrics": {
+          "evalCount": 10,
+          "evalDurationNs": 735370024,
+          "promptEvalCount": 34,
+          "loadDurationNs": 0,
+          "totalDurationNs": 915370024
+        },
+        "chunks": 11,
+        "quality": {
+          "passed": true,
+          "reason": null,
+          "heuristic": "non-empty answer between 6 and 300 characters"
+        },
+        "countedAsCold": true
+      },
+      "warm": [
+        {
+          "ok": true,
+          "latencyMs": 734.6,
+          "timeToFirstTokenMs": 182.7,
+          "tokensPerSecond": 13.65,
+          "tokensPerSecondObserved": 18.12,
+          "answerChars": 88,
+          "metrics": {
+            "evalCount": 10,
+            "evalDurationNs": 732489349,
+            "promptEvalCount": 34,
+            "loadDurationNs": 0,
+            "totalDurationNs": 912489349
+          },
+          "chunks": 11,
+          "quality": {
+            "passed": true,
+            "reason": null,
+            "heuristic": "non-empty answer between 6 and 300 characters"
+          }
+        },
+        {
+          "ok": true,
+          "latencyMs": 734.8,
+          "timeToFirstTokenMs": 182.9,
+          "tokensPerSecond": 13.65,
+          "tokensPerSecondObserved": 18.12,
+          "answerChars": 88,
+          "metrics": {
+            "evalCount": 10,
+            "evalDurationNs": 732786888,
+            "promptEvalCount": 34,
+            "loadDurationNs": 0,
+            "totalDurationNs": 912786888
+          },
+          "chunks": 11,
+          "quality": {
+            "passed": true,
+            "reason": null,
+            "heuristic": "non-empty answer between 6 and 300 characters"
+          }
+        },
+        {
+          "ok": true,
+          "latencyMs": 737,
+          "timeToFirstTokenMs": 182.9,
+          "tokensPerSecond": 13.6,
+          "tokensPerSecondObserved": 18.05,
+          "answerChars": 88,
+          "metrics": {
+            "evalCount": 10,
+            "evalDurationNs": 735150239,
+            "promptEvalCount": 34,
+            "loadDurationNs": 0,
+            "totalDurationNs": 915150239
+          },
+          "chunks": 11,
+          "quality": {
+            "passed": true,
+            "reason": null,
+            "heuristic": "non-empty answer between 6 and 300 characters"
+          }
+        }
+      ],
+      "statistics": {
+        "fullAnswerLatencyMs": {
+          "median": 734.8,
+          "count": 3,
+          "min": 734.6,
+          "max": 737
+        },
+        "timeToFirstTokenMs": {
+          "median": 182.9,
+          "count": 3,
+          "min": 182.7,
+          "max": 182.9
+        },
+        "tokensPerSecond": {
+          "median": 13.65,
+          "count": 3,
+          "min": 13.6,
+          "max": 13.65
+        },
+        "tokensPerSecondObserved": {
+          "median": 18.12,
+          "count": 3,
+          "min": 18.05,
+          "max": 18.12
+        }
+      },
+      "quality": {
+        "passedRuns": 3,
+        "failedRuns": 0,
+        "totalRuns": 3,
+        "passRatio": 1,
+        "failures": []
+      }
+    },
+    {
+      "id": "ru-technical",
+      "label": "Russian technical explanation",
+      "heuristic": "mentions context or tokens and runs longer than 40 characters",
+      "coldStart": {
+        "status": "confirmed-cold",
+        "detail": "ps no longer lists the model",
+        "coldMeasurementValid": true
+      },
+      "cold": {
+        "ok": true,
+        "latencyMs": 734.1,
+        "timeToFirstTokenMs": 182.7,
+        "tokensPerSecond": 13.66,
+        "tokensPerSecondObserved": 18.14,
+        "answerChars": 88,
+        "metrics": {
+          "evalCount": 10,
+          "evalDurationNs": 732046830,
+          "promptEvalCount": 34,
+          "loadDurationNs": 0,
+          "totalDurationNs": 912046830
+        },
+        "chunks": 11,
+        "quality": {
+          "passed": true,
+          "reason": null,
+          "heuristic": "mentions context or tokens and runs longer than 40 characters"
+        },
+        "countedAsCold": true
+      },
+      "warm": [
+        {
+          "ok": true,
+          "latencyMs": 734.9,
+          "timeToFirstTokenMs": 183.5,
+          "tokensPerSecond": 13.65,
+          "tokensPerSecondObserved": 18.13,
+          "answerChars": 88,
+          "metrics": {
+            "evalCount": 10,
+            "evalDurationNs": 732338242,
+            "promptEvalCount": 34,
+            "loadDurationNs": 0,
+            "totalDurationNs": 912338242
+          },
+          "chunks": 11,
+          "quality": {
+            "passed": true,
+            "reason": null,
+            "heuristic": "mentions context or tokens and runs longer than 40 characters"
+          }
+        },
+        {
+          "ok": true,
+          "latencyMs": 736.7,
+          "timeToFirstTokenMs": 183.2,
+          "tokensPerSecond": 13.61,
+          "tokensPerSecondObserved": 18.07,
+          "answerChars": 88,
+          "metrics": {
+            "evalCount": 10,
+            "evalDurationNs": 734498047,
+            "promptEvalCount": 34,
+            "loadDurationNs": 0,
+            "totalDurationNs": 914498047
+          },
+          "chunks": 11,
+          "quality": {
+            "passed": true,
+            "reason": null,
+            "heuristic": "mentions context or tokens and runs longer than 40 characters"
+          }
+        },
+        {
+          "ok": true,
+          "latencyMs": 735.1,
+          "timeToFirstTokenMs": 182.6,
+          "tokensPerSecond": 13.63,
+          "tokensPerSecondObserved": 18.1,
+          "answerChars": 88,
+          "metrics": {
+            "evalCount": 10,
+            "evalDurationNs": 733444762,
+            "promptEvalCount": 34,
+            "loadDurationNs": 0,
+            "totalDurationNs": 913444762
+          },
+          "chunks": 11,
+          "quality": {
+            "passed": true,
+            "reason": null,
+            "heuristic": "mentions context or tokens and runs longer than 40 characters"
+          }
+        }
+      ],
+      "statistics": {
+        "fullAnswerLatencyMs": {
+          "median": 735.1,
+          "count": 3,
+          "min": 734.9,
+          "max": 736.7
+        },
+        "timeToFirstTokenMs": {
+          "median": 183.2,
+          "count": 3,
+          "min": 182.6,
+          "max": 183.5
+        },
+        "tokensPerSecond": {
+          "median": 13.63,
+          "count": 3,
+          "min": 13.61,
+          "max": 13.65
+        },
+        "tokensPerSecondObserved": {
+          "median": 18.1,
+          "count": 3,
+          "min": 18.07,
+          "max": 18.13
+        }
+      },
+      "quality": {
+        "passedRuns": 3,
+        "failedRuns": 0,
+        "totalRuns": 3,
+        "passRatio": 1,
+        "failures": []
+      }
+    },
+    {
+      "id": "en-dialogue",
+      "label": "English dialogue",
+      "heuristic": "mentions the situation and runs longer than 20 characters",
+      "coldStart": {
+        "status": "confirmed-cold",
+        "detail": "ps no longer lists the model",
+        "coldMeasurementValid": true
+      },
+      "cold": {
+        "ok": true,
+        "latencyMs": 733.8,
+        "timeToFirstTokenMs": 181.1,
+        "tokensPerSecond": 13.64,
+        "tokensPerSecondObserved": 18.09,
+        "answerChars": 88,
+        "metrics": {
+          "evalCount": 10,
+          "evalDurationNs": 732894590,
+          "promptEvalCount": 34,
+          "loadDurationNs": 0,
+          "totalDurationNs": 912894590
+        },
+        "chunks": 11,
+        "quality": {
+          "passed": true,
+          "reason": null,
+          "heuristic": "mentions the situation and runs longer than 20 characters"
+        },
+        "countedAsCold": true
+      },
+      "warm": [
+        {
+          "ok": true,
+          "latencyMs": 736.6,
+          "timeToFirstTokenMs": 181.8,
+          "tokensPerSecond": 13.6,
+          "tokensPerSecondObserved": 18.02,
+          "answerChars": 88,
+          "metrics": {
+            "evalCount": 10,
+            "evalDurationNs": 735374949,
+            "promptEvalCount": 34,
+            "loadDurationNs": 0,
+            "totalDurationNs": 915374949
+          },
+          "chunks": 11,
+          "quality": {
+            "passed": true,
+            "reason": null,
+            "heuristic": "mentions the situation and runs longer than 20 characters"
+          }
+        },
+        {
+          "ok": true,
+          "latencyMs": 733.5,
+          "timeToFirstTokenMs": 182.4,
+          "tokensPerSecond": 13.65,
+          "tokensPerSecondObserved": 18.14,
+          "answerChars": 88,
+          "metrics": {
+            "evalCount": 10,
+            "evalDurationNs": 732344180,
+            "promptEvalCount": 34,
+            "loadDurationNs": 0,
+            "totalDurationNs": 912344180
+          },
+          "chunks": 11,
+          "quality": {
+            "passed": true,
+            "reason": null,
+            "heuristic": "mentions the situation and runs longer than 20 characters"
+          }
+        },
+        {
+          "ok": true,
+          "latencyMs": 733.7,
+          "timeToFirstTokenMs": 181.8,
+          "tokensPerSecond": 13.65,
+          "tokensPerSecondObserved": 18.12,
+          "answerChars": 88,
+          "metrics": {
+            "evalCount": 10,
+            "evalDurationNs": 732429351,
+            "promptEvalCount": 34,
+            "loadDurationNs": 0,
+            "totalDurationNs": 912429351
+          },
+          "chunks": 11,
+          "quality": {
+            "passed": true,
+            "reason": null,
+            "heuristic": "mentions the situation and runs longer than 20 characters"
+          }
+        }
+      ],
+      "statistics": {
+        "fullAnswerLatencyMs": {
+          "median": 733.7,
+          "count": 3,
+          "min": 733.5,
+          "max": 736.6
+        },
+        "timeToFirstTokenMs": {
+          "median": 181.8,
+          "count": 3,
+          "min": 181.8,
+          "max": 182.4
+        },
+        "tokensPerSecond": {
+          "median": 13.65,
+          "count": 3,
+          "min": 13.6,
+          "max": 13.65
+        },
+        "tokensPerSecondObserved": {
+          "median": 18.12,
+          "count": 3,
+          "min": 18.02,
+          "max": 18.14
+        }
+      },
+      "quality": {
+        "passedRuns": 3,
+        "failedRuns": 0,
+        "totalRuns": 3,
+        "passRatio": 1,
+        "failures": []
+      }
+    },
+    {
+      "id": "multi-turn-recall",
+      "label": "Multi-turn number recall",
+      "heuristic": "repeats the number given two turns earlier",
+      "coldStart": {
+        "status": "confirmed-cold",
+        "detail": "ps no longer lists the model",
+        "coldMeasurementValid": true
+      },
+      "cold": {
+        "ok": true,
+        "latencyMs": 733.3,
+        "timeToFirstTokenMs": 181.1,
+        "tokensPerSecond": 13.66,
+        "tokensPerSecondObserved": 18.11,
+        "answerChars": 88,
+        "metrics": {
+          "evalCount": 10,
+          "evalDurationNs": 732108426,
+          "promptEvalCount": 34,
+          "loadDurationNs": 0,
+          "totalDurationNs": 912108426
+        },
+        "chunks": 11,
+        "quality": {
+          "passed": true,
+          "reason": null,
+          "heuristic": "repeats the number given two turns earlier"
+        },
+        "countedAsCold": true
+      },
+      "warm": [
+        {
+          "ok": true,
+          "latencyMs": 735.6,
+          "timeToFirstTokenMs": 182.6,
+          "tokensPerSecond": 13.63,
+          "tokensPerSecondObserved": 18.09,
+          "answerChars": 88,
+          "metrics": {
+            "evalCount": 10,
+            "evalDurationNs": 733698275,
+            "promptEvalCount": 34,
+            "loadDurationNs": 0,
+            "totalDurationNs": 913698275
+          },
+          "chunks": 11,
+          "quality": {
+            "passed": true,
+            "reason": null,
+            "heuristic": "repeats the number given two turns earlier"
+          }
+        },
+        {
+          "ok": true,
+          "latencyMs": 734.2,
+          "timeToFirstTokenMs": 182,
+          "tokensPerSecond": 13.65,
+          "tokensPerSecondObserved": 18.11,
+          "answerChars": 88,
+          "metrics": {
+            "evalCount": 10,
+            "evalDurationNs": 732789906,
+            "promptEvalCount": 34,
+            "loadDurationNs": 0,
+            "totalDurationNs": 912789906
+          },
+          "chunks": 11,
+          "quality": {
+            "passed": true,
+            "reason": null,
+            "heuristic": "repeats the number given two turns earlier"
+          }
+        },
+        {
+          "ok": true,
+          "latencyMs": 734.2,
+          "timeToFirstTokenMs": 182.2,
+          "tokensPerSecond": 13.64,
+          "tokensPerSecondObserved": 18.12,
+          "answerChars": 88,
+          "metrics": {
+            "evalCount": 10,
+            "evalDurationNs": 732976174,
+            "promptEvalCount": 34,
+            "loadDurationNs": 0,
+            "totalDurationNs": 912976174
+          },
+          "chunks": 11,
+          "quality": {
+            "passed": true,
+            "reason": null,
+            "heuristic": "repeats the number given two turns earlier"
+          }
+        }
+      ],
+      "statistics": {
+        "fullAnswerLatencyMs": {
+          "median": 734.2,
+          "count": 3,
+          "min": 734.2,
+          "max": 735.6
+        },
+        "timeToFirstTokenMs": {
+          "median": 182.2,
+          "count": 3,
+          "min": 182,
+          "max": 182.6
+        },
+        "tokensPerSecond": {
+          "median": 13.64,
+          "count": 3,
+          "min": 13.63,
+          "max": 13.65
+        },
+        "tokensPerSecondObserved": {
+          "median": 18.11,
+          "count": 3,
+          "min": 18.09,
+          "max": 18.12
+        }
+      },
+      "quality": {
+        "passedRuns": 3,
+        "failedRuns": 0,
+        "totalRuns": 3,
+        "passRatio": 1,
+        "failures": []
+      }
+    }
+  ],
+  "summary": {
+    "scenarios": 4,
+    "scenariosWithMeasurements": 4,
+    "passedRuns": 12,
+    "failedRuns": 0,
+    "totalRuns": 12,
+    "passRatio": 1,
+    "coldStart": {
+      "confirmed": 4,
+      "unverified": 0,
+      "failed": 0
+    }
+  },
+  "limitations": [
+    "Quality checks are heuristics about the answer text; they do not verify facts.",
+    "RAM peak and CPU load are null by design; measure them outside Node.",
+    "A cold measurement counts only when the unload was confirmed through /api/ps."
+  ],
+  "note": "Synthetic example. Produced by scripts/benchmark.js against a local stub server that streams NDJSON, with fixed identifiers substituted. No live model measurement is claimed and these numbers are not a result."
+}

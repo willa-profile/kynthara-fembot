@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": null,
+  "model": null,
+  "context": null,
+  "runs": null,
+  "baseUrl": "http://127.0.0.1:11434",
+  "machine": {
+    "os": null,
+    "cpu": null,
+    "logicalCores": null,
+    "totalMemoryBytes": null
+  },
+  "protocol": "Fill only by running scripts/benchmark-windows.ps1 on the target Windows machine. Null means not measured.",
+  "results": [],
+  "note": "Template only. No live measurements are claimed."
+}

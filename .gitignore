@@ -1,0 +1,44 @@
+# Dependency and runtime directories
+node_modules/
+data/
+coverage/
+
+# Credentials and local configuration: never commit these
+.env
+.env.*
+!.env.example
+env.txt
+*.env
+secrets.json
+*.pem
+*.key
+
+# Runtime state and databases
+*.db
+*.sqlite
+*.sqlite3
+*.log
+npm-debug.log*
+
+# Local evaluation output
+benchmark-windows-report.json
+model-eval-results.json
+
+# Archives and temporary exports
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.tmp
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+
+# Private release denylist: local, untracked, never part of any snapshot
+.privacy-denylist
+*.privacy-denylist
+
+# Locally installed pinned scanners (Gitleaks)
+tools/gitleaks
+tools/gitleaks-*

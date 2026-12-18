@@ -1,0 +1,32 @@
+{
+  "name": "uwu-fembot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first Discord bot with an independent personality, a policy engine (AEGIS), a bounded agent core and a local Ollama model.",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": "^24.15.0 || ^26.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "check": "node --check src/index.js && node --check src/config/settings.js && node --check src/bot.js && node -e \"require('./src/config/settings')\" && node scripts/check-imports.js && node scripts/check-english-only.js --strict && node scripts/check-secrets.js",
+    "test": "node --test",
+    "check:imports": "node scripts/check-imports.js",
+    "check:english": "node scripts/check-english-only.js --strict",
+    "check:secrets": "node scripts/check-secrets.js"
+  },
+  "keywords": [
+    "discord",
+    "discord.js",
+    "bot",
+    "gemini"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cheerio": "1.0.0",
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.7",
+    "fast-xml-parser": "5.12.1"
+  }
+}

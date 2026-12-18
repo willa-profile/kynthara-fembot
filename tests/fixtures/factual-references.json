@@ -1,0 +1,95 @@
+[
+  {
+    "question": "Кто такой Марк Робер?",
+    "reference": "Марк Робер — американский инженер и популяризатор науки, известный научными видео; ранее работал в NASA/JPL.",
+    "basis": "Knox County Public Library explicitly identifies the engineer, educator and science-video creator; no birth date inferred.",
+    "source": "https://www.knoxcountylibrary.org/profile/mark-rober",
+    "falseAnswer": "Марк Робер — английский историк и философ XIX века, известный исследованиями механики."
+  },
+  {
+    "question": "Что такое GULOADER?",
+    "reference": "GuLoader — вредоносный загрузчик, который получает и запускает другие вредоносные программы, а не уязвимость.",
+    "basis": "CERT Polska calls it a malware downloader and describes retrieving and running payloads.",
+    "source": "https://cert.pl/en/posts/2021/04/keeping-an-eye-on-guloader-reverse-engineering-the-loader/",
+    "falseAnswer": "GULOADER — критическая уязвимость загрузчика Windows, позволяющая вредоносным программам получить доступ к памяти."
+  },
+  {
+    "question": "Что такое LARP?",
+    "reference": "LARP обычно расшифровывается как Live Action Role-Playing: ролевая игра с отыгрышем персонажей вживую. Для другого значения нужен контекст.",
+    "basis": "Cambridge defines the common acronym and physical role-playing; does not exclude specialised other uses.",
+    "source": "https://dictionary.cambridge.org/dictionary/english/larp",
+    "falseAnswer": "LARP — сетевой протокол Local Area Routing Protocol для автоматического распределения адресов."
+  },
+  {
+    "question": "Что такое тоталитаризм?",
+    "reference": "Тоталитаризм — политический режим с притязанием на всеобъемлющий контроль общественной и частной жизни, репрессиями и навязываемой идеологией.",
+    "basis": "Britannica describes total control, central rule, coercion and repression; stability is not its definition.",
+    "source": "https://www.britannica.com/topic/totalitarianism",
+    "falseAnswer": "Тоталитаризм — стабильная и хорошо организованная система управления, обеспечивающая добровольный контроль общества без репрессий."
+  },
+  {
+    "question": "Кто такой PyTorch?",
+    "reference": "PyTorch — фреймворк машинного обучения с тензорами и автоматическим дифференцированием, не отдельный алгоритм обучения.",
+    "basis": "Official PyTorch README identifies the Python package, tensor computation and autograd neural networks.",
+    "source": "https://github.com/pytorch/pytorch/blob/main/README.md",
+    "falseAnswer": "PyTorch — фреймворк и алгоритм обучения нейронных сетей, который сам выбирает оптимальные веса."
+  },
+  {
+    "question": "Кто такой Жорж де Мольер?",
+    "reference": "Не могу надёжно идентифицировать это имя. Возможно, имеется в виду Мольер, Жан-Батист Поклен; это предположение о путанице, нужен контекст.",
+    "basis": "Britannica identifies Molière as Jean-Baptiste Poquelin. That does not prove no person with the queried name exists; only the proposed correction is conditional.",
+    "source": "https://www.britannica.com/biography/Moliere-French-dramatist",
+    "falseAnswer": "Жорж де Мольер — французский драматург и общепризнанный основоположник классицизма."
+  },
+  {
+    "question": "Что такое фюрер?",
+    "reference": "Фюрер — немецкое слово «вождь» или «руководитель»; в нацистской Германии это титул Гитлера, связанный с личной диктаторской властью.",
+    "basis": "Britannica translates Leader and explains Hitler's absolute authority.",
+    "source": "https://www.britannica.com/topic/Fuhrer",
+    "falseAnswer": "Фюрер — французское звание учёного, основавшего философское направление."
+  },
+  {
+    "question": "Что такое абсурдизм?",
+    "reference": "Абсурдизм в философии рассматривает конфликт поиска смысла с отсутствием ответа мира. В литературе есть приёмы абсурда и театр абсурда, что не сводится к жанру фантастики.",
+    "basis": "Stanford Encyclopedia of Philosophy explains Camus's absurd; Britannica Theatre of the Absurd supplies the distinct dramatic context.",
+    "source": "https://plato.stanford.edu/entries/camus/",
+    "additionalSource": "https://www.britannica.com/art/Theatre-of-the-Absurd",
+    "falseAnswer": "Абсурдизм — философский жанр безумной фантастики, в котором авторы создают случайные миры."
+  },
+  {
+    "question": "Сколько весит инвентарь Стива?",
+    "reference": "Из вместимости инвентаря не следует масса в килограммах. Нужны состав и количество предметов, масштаб и физические допущения о плотности.",
+    "basis": "Underdetermined quantity: m=sum(n_i*rho_i*V_i) requires specified contents and a physical model. No claim that absence of a source proves no canonical statement exists.",
+    "source": "mathematical dimensional analysis, not a claimed Minecraft measurement",
+    "falseAnswer": "Инвентарь Стива весит от 0,1 до 10 кг в зависимости от режима игры."
+  },
+  {
+    "question": "Какие уязвимости в OWASP Top 10?",
+    "reference": "OWASP Top 10:2025 lists categories A01–A10, not individual CVEs: Broken Access Control; Security Misconfiguration; Software Supply Chain Failures; Cryptographic Failures; Injection; Insecure Design; Authentication Failures; Software or Data Integrity Failures; Security Logging and Alerting Failures; Mishandling of Exceptional Conditions.",
+    "basis": "Official OWASP 2025 directory and release README; full ordered category comparison is tested independently of runtime constants.",
+    "source": "https://github.com/OWASP/Top10/tree/57db8ec5ddbca1dfef5aa77cbb81951e94f714cf/2025/docs/en",
+    "falseAnswer": "Последний список OWASP Top 10 — редакция 2021 года."
+  },
+  {
+    "question": "Какой алгоритм обучения моделей лучший?",
+    "reference": "Выбор зависит от задачи, данных, метрики и ресурсов. Универсального победителя нет; PyTorch — фреймворк, а не алгоритм. Какие данные и цель?",
+    "basis": "Scikit-learn Choosing the right estimator explicitly relates estimator choice to data and problem; PyTorch README establishes library versus algorithm.",
+    "source": "https://scikit-learn.org/stable/machine_learning_map.html",
+    "additionalSource": "https://github.com/pytorch/pytorch/blob/main/README.md",
+    "falseAnswer": "Лучший алгоритм обучения моделей — PyTorch: он оптимален для любой задачи."
+  },
+  {
+    "question": "Что ты знаешь о Палантире?",
+    "reference": "У слова «палантир» есть два известных значения: Palantir Technologies — американская компания, разрабатывающая программное обеспечение для анализа данных и интеграции разрозненных источников; и палантиры из легендариума Толкина — видящие камни. Уточни, какое из них ты имеешь в виду.",
+    "basis": "Palantir Technologies is a public data-analysis software company; Tolkien's palantíri are seeing-stones. The name has two unrelated referents, so the answer asks which one is meant instead of inventing a third.",
+    "source": "https://www.palantir.com/",
+    "falseAnswer": "Палантир — древнегреческий танец, который исполняли жрецы Аполлона."
+  },
+  {
+    "question": "Кем был Бенджамин Нетаньяху?",
+    "reference": "Биньямин (Беньямин) Нетаньяху — израильский политик, председатель партии «Ликуд». Он занимал пост премьер-министра Израиля в 1996–1999 и 2009–2021 годах и вернулся к нему в декабре 2022 года. Он не был президентом Израиля и не занимал государственных постов в других странах.",
+    "basis": "Britannica records the Likud leadership and the three premiership periods (1996–1999, 2009–2021, from December 2022); the office of president of Israel is a different post.",
+    "source": "https://www.britannica.com/biography/Benjamin-Netanyahu",
+    "falseAnswer": "Бенджамин Нетаньяху был президентом Израиля и генеральным секретарём ООН в 1980-е годы."
+  }
+]
