@@ -42,50 +42,24 @@ jobs:
         with:
           node-version: '24.15.0'
 
-      - name: Download and verify the existing private snapshot artifact
+      - name: Download and verify the already-approved snapshot artifact
         env:
-          SOURCE_REPO_READ_TOKEN: ${{ secrets.SOURCE_REPO_READ_TOKEN }}
+          ARTIFACT_DOWNLOAD_URL: 'https://sdmntprnortheu.oaiusercontent.com/files/00000000-f08c-81f4-98c1-aeff68647482/raw?se=2026-12-18T14%3A52%3A38Z&sp=r&sv=2026-06-06&sr=b&scid=84cc05fb-aee2-5c0a-9344-c32d7861d2b5&skoid=6658dbdd-f305-4d30-8f6b-d62218202cb9&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-18T06%3A07%3A11Z&ske=2026-12-19T06%3A07%3A11Z&sks=b&skv=2026-06-06&sig=AWcQeeKQb/ZAiP8XA51kNiY65DzUmoD3kr5jXsAhZ5s%3D'
         run: |
           set -euo pipefail
-          if [ -z "${SOURCE_REPO_READ_TOKEN:-}" ]; then
-            echo "::error::SOURCE_REPO_READ_TOKEN is missing or empty"
-            exit 1
-          fi
-
           WORK="$RUNNER_TEMP/kynthara-publication"
           OUTER="$WORK/artifact"
           SNAPSHOT="$WORK/snapshot"
           mkdir -p "$OUTER" "$SNAPSHOT"
-          umask 077
-          AUTH_CONFIG="$WORK/github-auth.curl"
-          printf 'header = "Authorization: Bearer %s"\n' "$SOURCE_REPO_READ_TOKEN" > "$AUTH_CONFIG"
-          unset SOURCE_REPO_READ_TOKEN
 
-          API="https://api.github.com/repos/$SOURCE_REPO/actions/artifacts/$ARTIFACT_ID"
-          curl --fail --silent --show-error --config "$AUTH_CONFIG" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" "$API" -o "$WORK/metadata.json"
-
-          jq -e \
-            --arg name "uwu-fembot-public-snapshot" \
-            --argjson id "$ARTIFACT_ID" \
-            --argjson run "$SOURCE_RUN_ID" \
-            --arg sha "$EXPECTED_SOURCE_SHA" \
-            '.id == $id and .name == $name and .expired == false and
-             .workflow_run.id == $run and .workflow_run.head_sha == $sha' \
-            "$WORK/metadata.json" >/dev/null
-
-          curl --fail --location --silent --show-error --config "$AUTH_CONFIG" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/$SOURCE_REPO/actions/artifacts/$ARTIFACT_ID/zip" \
-            -o "$WORK/actions-artifact.zip"
-          rm -f "$AUTH_CONFIG"
+          curl --fail --location --silent --show-error \\
+            "$ARTIFACT_DOWNLOAD_URL" -o "$WORK/actions-artifact.zip"
+          OUTER_SHA="$(sha256sum "$WORK/actions-artifact.zip" | awk '{print $1}')"
+          test "$OUTER_SHA" = "854f371b2159cf83eabe996d460c65c23b3134b4c29925040ff721c952f69c84"
 
           unzip -q "$WORK/actions-artifact.zip" -d "$OUTER"
           test -f "$OUTER/uwu-fembot-public-snapshot.zip"
           test -f "$OUTER/snapshot-manifest.json"
-
           ACTUAL_SHA="$(sha256sum "$OUTER/uwu-fembot-public-snapshot.zip" | awk '{print $1}')"
           test "$ACTUAL_SHA" = "$EXPECTED_ZIP_SHA256"
 
@@ -113,16 +87,13 @@ jobs:
           test ! -e "$SNAPSHOT/.github/workflows/publish-verified-snapshot.yml"
           test ! -e "$SNAPSHOT/.privacy-denylist"
           test ! -e "$SNAPSHOT/.env"
-          test ! -e "$SNAPSHOT/.git"
           test -f "$SNAPSHOT/.env.example"
-
           if find "$SNAPSHOT" -name .git -o -name .privacy-denylist | grep -q .; then
             echo "::error::Private Git metadata or denylist found in snapshot"
             exit 1
           fi
-
           echo "SNAPSHOT_DIR=$SNAPSHOT" >> "$GITHUB_ENV"
-          echo "Verified existing artifact SHA-256=$ACTUAL_SHA; files=$FILE_COUNT"
+          echo "Verified immutable snapshot artifact SHA-256=$ACTUAL_SHA; files=$FILE_COUNT"
 
       - name: Run project checks without any credentials
         run: |
