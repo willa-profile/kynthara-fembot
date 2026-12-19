@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/kynthara-banner.svg" alt="KYNTHARA FemBot — local-first Discord AI companion" width="100%">
+  <img src=".github/assets/kynthara-anime-banner.svg" alt="KYNTHARA FemBot — anime-inspired character banner" width="100%">
 </p>
 
 <p align="center">
