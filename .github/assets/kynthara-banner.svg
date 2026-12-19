@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">KYNTHARA FemBot</title>
+  <desc id="desc">A local-first Discord intelligence system built around Ollama, AEGIS and optional cloud routing.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#080d18"/><stop offset=".58" stop-color="#10172a"/><stop offset="1" stop-color="#11102a"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#52e5d2"/><stop offset=".52" stop-color="#62a8ff"/><stop offset="1" stop-color="#b18cff"/></linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16243a" stop-opacity=".96"/><stop offset="1" stop-color="#11182b" stop-opacity=".72"/></linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#8aa4c8" stroke-opacity=".075" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="1200" height="360" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#grid)"/>
+  <path d="M0 286C205 220 355 346 565 280S925 178 1200 246V360H0Z" fill="#263d65" opacity=".13"/>
+  <path d="M0 310C250 245 380 360 640 290S1010 205 1200 270" fill="none" stroke="url(#accent)" stroke-opacity=".24" stroke-width="1.5"/>
+  <g opacity=".9" transform="translate(875 180)">
+    <circle r="132" fill="none" stroke="#6f8fca" stroke-opacity=".16"/>
+    <circle r="106" fill="none" stroke="#69d9d0" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="3 9"/>
+    <circle r="76" fill="url(#panel)" stroke="url(#accent)" stroke-opacity=".7" stroke-width="1.5"/>
+    <circle r="52" fill="none" stroke="#9ac8ff" stroke-opacity=".3"/>
+    <path d="M-76 0H76M0-76V76M-54-54L54 54M54-54L-54 54" stroke="#7da8dc" stroke-opacity=".22"/>
+    <path d="M-22-32L-22 32L22 0Z" fill="none" stroke="url(#accent)" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="0" cy="-106" r="5" fill="#58e2d1"/><circle cx="92" cy="53" r="4" fill="#a78bfa"/><circle cx="-114" cy="28" r="4" fill="#69aaff"/>
+    <path d="M-106 0A106 106 0 0 1 0-106" fill="none" stroke="#57e0d2" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(76 70)">
+    <rect width="58" height="58" rx="15" fill="#16263b" stroke="url(#accent)" stroke-width="1.5"/>
+    <path d="M17 13V45M41 13L17 29L41 45" fill="none" stroke="url(#accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="78" y="18" fill="#9bb4d2" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="3">LOCAL-FIRST SYSTEMS</text>
+    <text x="78" y="42" fill="#dce8f7" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="600" letter-spacing="1">WILLA / OPEN SOURCE</text>
+  </g>
+  <g transform="translate(76 179)">
+    <text x="0" y="0" fill="#f2f7ff" font-family="Segoe UI,Arial,sans-serif" font-size="58" font-weight="800" letter-spacing="5">KYNTHARA</text>
+    <text x="3" y="48" fill="url(#accent)" font-family="Segoe UI,Arial,sans-serif" font-size="29" font-weight="700" letter-spacing="9">FEMBOT</text>
+    <text x="4" y="91" fill="#aabbd2" font-family="Segoe UI,Arial,sans-serif" font-size="15" letter-spacing="2.5">A SELF-HOSTED DISCORD AI COMPANION</text>
+  </g>
+  <g transform="translate(78 309)" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1.1">
+    <rect x="0" y="-17" width="112" height="28" rx="14" fill="#153a3b" stroke="#4bd8c8" stroke-opacity=".55"/><text x="56" y="1" fill="#8ff1e3" text-anchor="middle">OLLAMA</text>
+    <rect x="123" y="-17" width="100" height="28" rx="14" fill="#1b2c49" stroke="#6ca8ff" stroke-opacity=".55"/><text x="173" y="1" fill="#a9ceff" text-anchor="middle">AEGIS</text>
+    <rect x="234" y="-17" width="154" height="28" rx="14" fill="#292344" stroke="#ad91ff" stroke-opacity=".55"/><text x="311" y="1" fill="#d2c1ff" text-anchor="middle">OPTIONAL GEMINI</text>
+    <text x="414" y="1" fill="#7187a6" font-size="10" letter-spacing="1.5">NODE.JS 24 / 26</text>
+  </g>
+</svg>

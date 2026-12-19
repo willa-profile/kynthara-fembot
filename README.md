@@ -1,4 +1,22 @@
-# KYNTHARA FemBot
+<p align="center">
+  <img src=".github/assets/kynthara-banner.svg" alt="KYNTHARA FemBot — local-first Discord AI companion" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/willa-profile/kynthara-fembot/actions/workflows/ci.yml"><img src="https://github.com/willa-profile/kynthara-fembot/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Node.js-24.15%20%7C%2026-356fba?logo=node.js&logoColor=white" alt="Node.js 24.15 and 26">
+  <img src="https://img.shields.io/badge/AI-Ollama%20local%20%7C%20Gemini%20optional-167d75" alt="Ollama local, Gemini optional">
+  <img src="https://img.shields.io/badge/License-MIT-8b78d6" alt="MIT license">
+</p>
+
+<p align="center">
+  <a href="#project-overview">Overview</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#installation">Install</a> ·
+  <a href="QUICKSTART.md">Quickstart</a> ·
+  <a href="docs/">Documentation</a>
+</p>
 
 ## Project overview
 
@@ -9,13 +27,9 @@
 - **One policy layer.** AEGIS assesses the request before generation and validates the answer before delivery, for both providers. A model can never grant itself a permission.
 - **Honest about failure.** FemBot does not invent a source, does not present an unverified claim as checked, and does not disguise a local answer as a cloud one.
 
-```text
-User ──▶ Discord runtime ──▶ AEGIS request assessment ──▶ routing decision
-                                                          ├── local Ollama model ──┐
-                                                          └── Gemini (optional) ──┤
-                                                                                  ▼
-                                        AEGIS output guard ──▶ deterministic quality checks ──▶ reply
-```
+<p align="center">
+  <img src=".github/assets/architecture.svg" alt="KYNTHARA FemBot request flow: Discord, AEGIS, deterministic routing, Ollama or optional Gemini, output guard and quality checks" width="100%">
+</p>
 
 FemBot is not a chatbot framework, a moderation service, or a hosted product. It is a single Node.js process you run yourself.
 

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="590" viewBox="0 0 1200 590" role="img" aria-labelledby="title desc">
+  <title id="title">KYNTHARA FemBot architecture</title>
+  <desc id="desc">Discord messages pass through AEGIS request assessment and deterministic routing to local Ollama or optional Gemini, then through AEGIS output guard and deterministic quality checks. The rule engine remains available as a fallback.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#080d18"/><stop offset="1" stop-color="#11182a"/></linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#88a8ca" stroke-width="1.2"/></marker>
+    <style>
+      .heading{font:700 15px 'Segoe UI',Arial,sans-serif;letter-spacing:1.2px;fill:#e9f1fc}
+      .sub{font:12px 'Segoe UI',Arial,sans-serif;fill:#91a6c1}
+      .small{font:11px 'Segoe UI',Arial,sans-serif;fill:#8da4c0;letter-spacing:.7px}
+      .node{fill:#131f33;stroke:#38516f;stroke-width:1.2}
+      .route{fill:none;stroke:#88a8ca;stroke-width:1.8;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1200" height="590" rx="22" fill="url(#bg)"/>
+  <path d="M0 80H1200M0 510H1200" stroke="#476080" stroke-opacity=".14"/>
+  <text x="54" y="48" class="small">KYNTHARA / REQUEST LIFECYCLE</text>
+  <text x="1145" y="48" class="small" text-anchor="end">ONE TURN · ONE POLICY PIPELINE</text>
+  <rect x="48" y="230" width="150" height="100" rx="15" class="node"/><rect x="48" y="230" width="4" height="100" rx="2" fill="#7b8ca8"/>
+  <text x="123" y="270" class="heading" text-anchor="middle">DISCORD</text><text x="123" y="294" class="sub" text-anchor="middle">Incoming message</text>
+  <rect x="252" y="230" width="176" height="100" rx="15" fill="#112b32" stroke="#3fafa7" stroke-width="1.3"/><rect x="252" y="230" width="4" height="100" rx="2" fill="#4de0cf"/>
+  <text x="340" y="270" class="heading" text-anchor="middle">AEGIS</text><text x="340" y="294" class="sub" text-anchor="middle">Request assessment</text>
+  <rect x="486" y="230" width="176" height="100" rx="15" fill="#15243c" stroke="#6098db" stroke-width="1.3"/><rect x="486" y="230" width="4" height="100" rx="2" fill="#69adff"/>
+  <text x="574" y="270" class="heading" text-anchor="middle">ROUTER</text><text x="574" y="294" class="sub" text-anchor="middle">Deterministic decision</text>
+  <path d="M198 280H248M428 280H482" class="route"/>
+  <rect x="738" y="126" width="190" height="104" rx="15" fill="#102c30" stroke="#43b9a8" stroke-width="1.3"/><rect x="738" y="126" width="4" height="104" rx="2" fill="#50dfca"/>
+  <text x="833" y="166" class="heading" text-anchor="middle">OLLAMA</text><text x="833" y="190" class="sub" text-anchor="middle">Local model · default path</text><text x="833" y="210" class="small" text-anchor="middle">ON YOUR OWN HOST</text>
+  <rect x="738" y="356" width="190" height="104" rx="15" fill="#241f3b" stroke="#9a86e8" stroke-width="1.3"/><rect x="738" y="356" width="4" height="104" rx="2" fill="#b196ff"/>
+  <text x="833" y="396" class="heading" text-anchor="middle">GEMINI</text><text x="833" y="420" class="sub" text-anchor="middle">Optional cloud provider</text><text x="833" y="440" class="small" text-anchor="middle">EXPLICIT OPT-IN</text>
+  <path d="M662 280H700V178H734M700 280V408H734" class="route"/>
+  <text x="700" y="160" class="small" text-anchor="middle">LOCAL</text><text x="700" y="432" class="small" text-anchor="middle">CLOUD</text>
+  <rect x="984" y="230" width="168" height="100" rx="15" fill="#17263b" stroke="#5c86b8" stroke-width="1.3"/><rect x="984" y="230" width="4" height="100" rx="2" fill="#78b7ff"/>
+  <text x="1068" y="268" class="heading" text-anchor="middle">AEGIS GUARD</text><text x="1068" y="291" class="sub" text-anchor="middle">Output validation</text><text x="1068" y="310" class="small" text-anchor="middle">PROVIDER-BLIND</text>
+  <path d="M928 178H956V280H980M928 408H956V280" class="route"/>
+  <rect x="984" y="390" width="168" height="76" rx="13" fill="#1c2431" stroke="#54677f" stroke-width="1.1"/>
+  <text x="1068" y="420" class="heading" text-anchor="middle">QUALITY CHECKS</text><text x="1068" y="442" class="sub" text-anchor="middle">Then reply to Discord</text>
+  <path d="M1068 330V386" class="route"/>
+  <rect x="252" y="390" width="410" height="76" rx="13" fill="#171f2d" stroke="#42556d" stroke-width="1.1" stroke-dasharray="5 5"/>
+  <text x="457" y="420" class="heading" text-anchor="middle">RULE ENGINE FALLBACK</text><text x="457" y="442" class="sub" text-anchor="middle">Deterministic replies when a model is unavailable</text>
+  <path d="M574 330V386" fill="none" stroke="#7288a6" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+  <text x="54" y="550" class="small">LOCAL-FIRST · SINGLE POLICY LAYER · BOUNDED PROVIDER FALLBACK</text>
+  <text x="1145" y="550" class="small" text-anchor="end">NO PARALLEL LOCAL / CLOUD GENERATION</text>
+</svg>
