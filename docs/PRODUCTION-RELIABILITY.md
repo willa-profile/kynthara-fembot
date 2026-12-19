@@ -1,12 +1,14 @@
-# PR17 — Production Reliability & Runtime Diagnostics
+# Production Reliability & Runtime Diagnostics
 
-Base: main `cca6dc724a9d1f9875047d7d695f130ff922f550` (PR16).
-Target: Qwen3.5:4b, reported Ollama 0.40.18, i5-1235U / 16 GB / CPU-only.
-No live access to that environment; this is application reliability work, not a measured speedup.
+This document records application-level reliability controls for the local
+Ollama request path. It is not a benchmark report for a particular computer or
+Ollama installation. The default model and timeout values are documented in
+`src/config/settings.js`; actual latency and resource use must be measured on
+the deployment where the bot runs.
 
 ## Findings and implemented changes
 
-1. **Default chat budget was below observed tail latency.** Earlier user measurements: median 37.693s, p95 62.338s, maximum 92.839s. The default is now **90000ms**, consistently in settings, ReplyEngine and OllamaClient. An existing explicit `AI_TIMEOUT_MS` still wins. This covers the historical p95 with margin, NOT the historical maximum or every new prompt. It does not slow a completed short request: there is no minimum wait. PR16's intent/detail/code token selection, context size and content rules are untouched.
+1. **The default chat budget is bounded.** The default is **90000ms**, consistently in settings, ReplyEngine and OllamaClient. An explicit `AI_TIMEOUT_MS` still wins. This is a request budget, not a latency guarantee; a slow model, long prompt or overloaded host can still time out. A short request does not wait for the full budget. Intent/detail/code token selection, context size and content rules remain separate controls.
 2. **Startup preload bypassed admission.** `bot.js` starts warmUp asynchronously after startup. Previously warmUp could run `/api/generate` while the first chat ran independently. It now occupies the same slot as chat. It skips rather than queues behind an already active request. Failure releases the slot; there is no warmup retry loop. This is a real serialization fix, not another preload on every request. `/api/tags`, preload success and successful user-answer generation remain different states. Preload does not set lastGeneratedModel.
 3. **Interrupted/invalid bodies were swallowed.** Response JSON failures previously returned null (except abort), collapsing a broken connection/malformed JSON into an empty answer or missing-model result. A successful HTTP response with bad JSON is now `OLLAMA_INVALID_RESPONSE`; an interrupted body/connection is `OLLAMA_CONNECTION`; abort is still `OLLAMA_TIMEOUT`. Non-JSON HTTP error pages retain their actual HTTP status. Model-list shape and chat content type are checked without coercing arbitrary objects into answers.
 4. **Failure state could be stale.** A later unclassified generation failure now replaces an old reason, rather than reusing an earlier timeout. Empty/invalid answers are identified directly. Infrastructure failure takes priority over joke/absurdity fallbacks, so an unsuccessful call is not disguised as a canned social reply. No safety filter was added.
@@ -38,14 +40,14 @@ The changed generation/warmup/readiness/Discord error paths do **not** serialize
 
 ## Preserved scope
 
-No changes to the canonical system prompt, character, intent classifier, PR16 generation-budget expressions, history selection, private-memory owner filtering, schema, safety policy, installed five-model set or default qwen3.5:4b. No .env edits, model downloads, cloud AI calls, dependencies, new features/commands or general-purpose executor. Whole-code handling/attachment route and syntax-only verification remain.
+The reliability work does not change the canonical system prompt, character, intent classifier, generation-budget expressions, history selection, private-memory owner filtering, schema, safety policy, installed-model allowlist or default qwen3.5:4b. It adds no dependency or general-purpose executor. Whole-code handling/attachment route and syntax-only verification remain.
 
 ## Verification and remaining limits
 
 Tests exercise 90s defaults/explicit override; real local HTTP broken bodies and bad JSON; server metric allowlisting/missing fields; private-content canaries in logs; FIFO/full/expiry/removal and release; missing server/model cooldown recovery; HTTP/invalid/timeout recovery without replay; concurrent preload vs chat; duplicate Discord event IDs; unchanged memory deletion/isolation controls and existing coding/budget regressions. Fixed transport responses establish application invariants, not model quality.
 
-Still unverified on the user's machine: actual load/prefill/decode times and metric availability in Ollama 0.40.18, cancellation propagation, RAM/CPU contention, tail latency under Windows, real gateway duplicate delivery, Discord attachment/permissions and natural response quality. No promise that 90s removes every timeout or that a busy queue can answer every message. Next stage is real Discord trials; PR17 remains open and must not be merged before user trials.
+Still deployment-dependent and not certified by this document: actual load/prefill/decode times, metric availability, cancellation propagation, RAM/CPU contention, tail latency, Discord attachment permissions and natural response quality. No promise that 90s removes every timeout or that a busy queue can answer every message. Live Discord and model trials are separate from these deterministic application checks.
 
 ### Recorded local verification
 
-Targeted AI/client/HTTP/queue/Discord/memory/startup/Windows/code/character tests: **120/120 on Node 24.15.0 and 120/120 on Node 26.13.1**. `npm run check` and `git diff --check` pass. Full repository validation is left to the existing GitHub Node24/26 CI, rather than another local benchmark/full-suite marathon. Local HTTP fault tests and mocked Discord payloads are not live Ollama/Discord production tests.
+Targeted AI/client/HTTP/queue/Discord/memory/startup/Windows/code/character tests: **120/120 on Node 24.15.0 and 120/120 on Node 26.13.1**. `npm run check` and `git diff --check` pass. The recorded targeted checks are stage-specific; consult the current GitHub Actions runs for the full repository CI result. Local HTTP fault tests and mocked Discord payloads are not live Ollama/Discord production tests.

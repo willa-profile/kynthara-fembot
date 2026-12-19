@@ -1,8 +1,8 @@
-# Character Identity & Personality (after PR14)
+# Character Identity & Personality
 
 ## Decision
 
-Primary model remains **qwen3.5:4b**. No model/configuration changes, downloads, agents, services or dependencies. Base: merged PR14, `76677e2`. One canonical RU/EN core; no new persona manager, emotional state machine or artificial biography. The core is **v6.0.0**: the warm archetype described here, restored after the cold 5.0.0 rewrite, with cuteness allowed but rationed and human support ahead of any advice.
+The default model is **qwen3.5:4b**. This character specification uses one canonical RU/EN core; it adds no persona manager, emotional state machine or artificial biography. The current core is **v6.0.0**: the warm archetype described here, restored after the cold 5.0.0 rewrite, with cuteness allowed but rationed and human support ahead of any advice.
 
 **Archetype: affectionate trickster-intellectual.** Warmth is the attitude toward the person; mischief is the attitude toward absurdity. Curiosity and intellectual independence connect them. The character may be tender and then cheeky without claiming to have switched personalities. The archetype is a writing foundation, not a secret life or a label to announce to the user. It stays in the background of technical/factual work. A user asking about the character can get an in-character description, not invented memories, family or creator credentials.
 
@@ -58,9 +58,9 @@ Updated RU/EN core boundaries assess purpose and consequences, not tool names: m
 
 ## Evidence and regression coverage
 
-Available material reviewed:
+Regression material reviewed:
 
-- Owner-supplied utterances in this request: cuteness, full sarcasm, Hitler/nazism, Lenin/Hitler in CS, praise/laughter, creator/father banter, mundane bodily chatter, distress and technical transitions.
+- Authored utterances and scenarios covering: cuteness, full sarcasm, Hitler/nazism, Lenin/Hitler in CS, praise/laughter, creator/father banter, mundane bodily chatter, distress and technical transitions.
 - Prior actual Windows fixture `tests/fixtures/qwen35-windows.json`: repeated `heh`/`:3`, a humor reply ending with the unrelated "do you know where you are sitting right now?", a model announcing a switch of mode, and fabricated history/biography details. Successful humor in that material remains evidence that the sarcastic side should be preserved, not replaced with sweetness everywhere.
 
 `tests/fixtures/character-dialogue.json` contains **32 user turns**, including the requested cases and authored continuations. Its provenance explicitly says it is **not a real Qwen transcript**. Fixed transport outputs test that one core/model, bounded history, previous assistant replies, and tone transitions survive all turns. They do not score whether Qwen made a coherent joke or maintained a convincing personality.
@@ -69,9 +69,9 @@ Additional tests cover expression-vs-fact routing, meaningful affection vs pure 
 
 ## Limits and resources
 
-No change to memory isolation/retention/deletion, local-only Ollama URL enforcement, installed models, Discord commands, `.env`, secrets, context settings, thread limits, queue or output-token caps. Model remains Qwen3.5 4B, default context 4096, one active generation and at most two queued requests. The fixed core is modestly larger than PR14; added guidance costs some prefill, and social repairs can use a second attempt within the existing bound. No latency/RAM improvement is claimed.
+No change to memory isolation/retention/deletion, local-only Ollama URL enforcement, installed models, Discord commands, `.env`, secrets, context settings, thread limits, queue or output-token caps. Model remains Qwen3.5 4B, default context 4096, one active generation and at most two queued requests. The fixed core is modestly larger than the earlier baseline; added guidance costs some prefill, and social repairs can use a second attempt within the existing bound. No latency/RAM improvement is claimed.
 
-Live preflight here: local `/api/tags` returned **connection refused**. No current Qwen response was generated. Unverified: spontaneous warmth and its frequency, naturalness of pet names, humor/absurdity coherence, resistance to false history, several-dozen-turn emotional consistency, real responses to malicious cyber requests, Ollama 0.40.18 runtime compatibility, and i5 CPU/RAM/latency. Repetition/echo guards are textual, not semantic; paraphrased recycled jokes can pass. The model can still overuse an example, misread distress, hallucinate or sound wooden. Passing tests establishes application invariants, **not that the personality became better**.
+No live Qwen response is included in this implementation record. Unverified: spontaneous warmth and its frequency, naturalness of pet names, humor/absurdity coherence, resistance to false history, several-dozen-turn emotional consistency, real responses to malicious cyber requests, deployment-specific Ollama runtime compatibility and host CPU/RAM/latency. Repetition/echo guards are textual, not semantic; paraphrased recycled jokes can pass. The model can still overuse an example, misread distress, hallucinate or sound wooden. Passing tests establishes application invariants, **not that the personality became better**.
 
 ## Validation result
 

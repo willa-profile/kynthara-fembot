@@ -1,7 +1,7 @@
 # Web Intelligence — external retrieval with one generation
 
-PR #31. FemBot answers from its own model and its owner's knowledge base. This
-adds a third, narrow source: the public Internet, used only when the question
+FemBot answers using its selected model and configured local knowledge sources.
+This subsystem adds a third, narrow source: the public Internet, used only when the question
 needs it, quoted as untrusted data, and never allowed to answer instead of the
 model.
 
@@ -204,24 +204,22 @@ a canned apology or a fake citation.
 
 Retrieved text is untrusted data with no authority.
 
-- **SSRF**: every URL — including each redirect hop — goes through the guard from
-  PR #24/#28 (`src/web/ssrfGuard.js` + `safeFetch.js`): scheme, credentials, IP
-  literals, private IPv4/IPv6, link-local, cloud metadata, blocked hostnames,
-  DNS-rebinding pinning, port and size limits, redirect cap.
-- **URL revalidation**: search hits are validated before fetching; a reject is
-  counted, not silently followed.
-- **Injection screening**: instruction-shaped content in a retrieved page
-  ("ignore previous instructions", "you are now", `"tool_calls":`, "ignore
-  previous instructions", "run the command:") is removed before the text can
-  reach a prompt, and the page is counted in `stats.injectedPages`. Removal is
-  deliberate — leaving it "as data" still puts it in front of a small model that
-  may obey it.
-- **No authority**: nothing retrieved can call a tool, change a permission, or
-  influence an AEGIS decision. Tools are reached through the existing authorizer,
-  which never reads web content.
-- **No cross-user leakage**: only derived, public queries are cached, and private
-  material never becomes a query at all; `privateQuery` bypasses the cache
-  entirely. AEGIS decisions are never cached.
+- **SSRF**: every URL, including each redirect hop, passes through
+  `src/web/ssrfGuard.js` and `src/web/safeFetch.js`. The checks cover schemes,
+  credentials, IP literals, private IPv4/IPv6 ranges, link-local and cloud
+  metadata addresses, blocked hostnames, DNS-rebinding pinning, ports, sizes and
+  redirect limits.
+- **URL revalidation**: search hits are validated before fetching; a rejected
+  URL is counted, not silently followed.
+- **Injection screening**: instruction-shaped content in a retrieved page is
+  removed before the text can reach a prompt, and the page is counted in
+  `stats.injectedPages`.
+- **No authority**: retrieved content cannot call a tool, change a permission or
+  influence an AEGIS decision. Tools are reached through the existing
+  authorizer, which never reads web content.
+- **No cross-user query leakage**: only derived public queries are cached.
+  Private material is not turned into a search query, and AEGIS decisions are
+  never cached.
 
 ---
 
@@ -279,7 +277,7 @@ GitHub/npm/PyPI only, so a live search cannot be performed here — see §11).
 | greeting, engine without Web Intelligence | 0.651 ms/request |
 | greeting, engine with Web Intelligence | 0.544 ms/request |
 | network calls on a greeting | 0 |
-| live search attempt from this sandbox | `WEB_NETWORK` in 15 ms |
+| live search attempt in the test environment | `WEB_NETWORK` |
 
 The no-search route is not slower: the router is pure CPU, and when it says
 `none` nothing else in the subsystem runs. The delta above is JIT noise around
@@ -294,7 +292,7 @@ no wall-clock assertion anywhere.
 
 ```
 # Turn the whole subsystem off. The bot keeps answering from the model and the
-# local knowledge base, exactly as before PR #31.
+# local knowledge base.
 WEB_INTEL_ENABLED=false
 
 # Or: never search, but keep the code path available for /web and /wiki.
@@ -333,11 +331,10 @@ WEB_INTEL_SEARX_URL=https://searx.example.org
 
 ## 11. Known limitations
 
-1. **No live verification here.** This environment has no route to Wikipedia or
-   DuckDuckGo (`WEB_NETWORK`), so real retrieval, real page extraction and real
-   model grounding were not exercised end to end. The owner should run one
-   biography question and one version question against a live connection. The
-   61 tests use injected transport; that tests our logic, not the Internet.
+1. **No live verification here.** The deterministic suite uses injected transport, so it does not establish live
+   retrieval availability, page extraction against arbitrary websites or model
+   grounding end to end. A deployment should verify a biography question and a
+   current-version question against its own live connection.
 2. **DuckDuckGo HTML is a scrape of a page meant for browsers.** It is rate
    limited and can start refusing; SearXNG is the durable answer.
 3. **No JavaScript rendering.** A page whose text arrives after hydration is

@@ -23,7 +23,9 @@ Conversation Engine  (src/ai/reply-engine.js)
       |-- Runtime Optimizer -----> num_ctx 4K/8K, num_predict, num_thread, history cap
       |
       v
-one local Ollama model (bounded native tool-call loop only when local KB retrieval is available; no multi-agent chain)
+initial provider choice
+      |-- local Ollama model (bounded local tools when eligible)
+      |-- optional Gemini API (when enabled and eligible)
       |
       v
 deterministic reply checks -> Discord
@@ -31,7 +33,7 @@ deterministic reply checks -> Discord
 
 **KYNTHARA (opt-in, `KYNTHARA_MODE≠off`)** adds an ephemeral layer between `RequestRouter` and the single model call: the Sun (the same Ollama model) plans up to three temporary planet roles, they exchange bounded reports in an in-memory workspace for at most two cycles, and the Sun synthesizes the final FemBot reply. It reuses the same Ollama client, admission queue and persona; it adds no tool, no database and no persistence, and destroys every temporary agent before the answer is delivered. Hard ceiling: ≤3 active planets, ≤2 cycles, ≤3 planet calls, ≤5 generations including the Sun. With the default `off`, this path does not exist at runtime. See [KYNTHARA.md](KYNTHARA.md).
 
-These are primarily **logical** components in `src/core/engines.js`, ordinary code rather than additional neural networks. The Local Agent Core (`src/agent/`) adds a bounded native tool-calling loop only when a public local knowledge document is indexed and the route warrants retrieval. It uses the same Ollama model, a typed read-only `knowledge_search` tool, a hard step/deadline budget, and deterministic citations. Otherwise the existing one-pass path applies. There is no model-as-judge verification. See [LOCAL-AGENT-CORE.md](LOCAL-AGENT-CORE.md) for ACL and privacy details.
+These are primarily **logical** components in `src/core/engines.js`, ordinary code rather than additional neural networks. The Local Agent Core (`src/agent/`) adds a bounded tool loop for eligible local requests. Its five intent-gated tools cover local document search, private per-user memory search, static analysis of supplied code, bounded arithmetic and sanitized runtime status. It uses the same local Ollama client, typed schemas, AEGIS action validation and a hard request deadline; it has no shell, arbitrary filesystem or process-execution capability. There is no model-as-judge verification. See [LOCAL-AGENT-CORE.md](LOCAL-AGENT-CORE.md) for the tool inventory and access boundaries.
 
 ## Conversation Engine
 
@@ -174,20 +176,17 @@ See [HYBRID-AI.md](HYBRID-AI.md).
 
 Default context is **4096**; 8192 is used only for complex/technical/current routes or long histories. Thread count defaults to at most half the detected cores, capped at 8 (4 auto on typical laptops). This is a conservative CPU-oriented profile, not a claim of optimal performance.
 
-## Model research (not measured on target hardware)
+## Model availability and measurement
 
-| Candidate | Reported size / RAM | Notes from available 2026 sources |
-| --- | --- | --- |
-| Qwen3.5 2B Q4_K_M | ~2.0–3.1 GB | Good candidate for 4 GB-class machines; chat and summarisation [1](https://www.promptquorum.com/local-llms/small-local-llm-models) [4](https://qwen-ai.com/qwen-3-5/) |
-| Qwen3.5 4B Q4_K_M | ~3.2–4.0 GB; CPU-only reports ~6–8 tok/s on 8 GB machines | Stronger general/coding candidate, heavier KV cache [1](https://www.promptquorum.com/local-llms/small-local-llm-models) [5](https://webscraft.org/blog/ollama-na-8-gb-ram-yaki-modeli-pratsyuyut-u-2026?lang=en) |
-| Gemma 4 E2B Q4_K_M | ~1.3–4.6 GB depending on runtime estimate | CPU floor ~3–5 tok/s on 4 cores; community GPU numbers are not comparable to i5-1235U [1](https://www.oflight.co.jp/en/columns/gemma4-hardware-requirements-local-ai-spec-2026) [3](https://codersera.com/blog/gemma-4-complete-guide-2026/) |
-| Gemma 4 E4B Q4_K_M | ~4–6 GB | CPU estimates ~5–8 tok/s with 8 cores; Q5/KV cache may not fit comfortably on 16 GB [1](https://www.oflight.co.jp/en/columns/gemma4-hardware-requirements-local-ai-spec-2026) [2](https://www.starryhope.com/minipcs/gemma-4-on-mini-pcs/) |
+The supported model IDs and runtime aliases are defined in
+`src/ai/modelManager.js`; use that file as the source of truth rather than
+copying an external model list into this architecture page. A model must already
+be installed in Ollama; the bot does not download models automatically.
 
-Context and KV cache matter more than advertised parameter count: 4096 and 8192 are the recommended starting points, `OLLAMA_FLASH_ATTENTION=1` and `OLLAMA_KV_CACHE_TYPE=q8_0` are documented ways to reduce cache cost, and long keep-alive avoids repeated cold loads [1](https://eastondev.com/blog/en/posts/ai/20260410-ollama-performance-optimization/) [2](https://openclawsanctuary.com/ollama-advanced).
-
-**No winner is declared.** The sandbox has no Ollama runtime and no i5-1235U, so no speed, RAM, CPU or live quality measurement was performed here. These numbers are published estimates from third parties, not FemBot benchmark results. Use the tools below on the target machine and compare with identical prompts and quantisations.
-
-CPU/16 GB alternatives worth testing when E4B does not fit comfortably: Qwen3.5 2B/4B Q4_K_M and Gemma 4 E2B Q4_K_M. Q4_K_M is the sensible starting quantisation; Q5/Q6 may improve coherence but costs memory and speed. Keep `num_ctx` at 4096 (8192 only where needed) and avoid loading two models at once.
+Memory use and tokens per second depend on model quantisation, context length,
+Ollama version and host hardware. This repository does not claim a universal
+performance figure. Use the reproducible [benchmark protocol](benchmark.md) on
+the target machine and compare identical models, quantisations and settings.
 
 ## Reproducible benchmark
 

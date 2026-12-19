@@ -1,11 +1,13 @@
-# Burst-aware personality and conversation integrity — PR #30
+# Burst-aware personality and conversation integrity
 
 Three behaviours, one theme: an answer belongs to the person who asked for it,
 and a machine that is still working should say so instead of queueing in
 silence.
 
-Everything below was measured or reproduced on this branch before it was
-changed. Where a number comes from a local code-path measurement rather than a
+> Historical implementation record. Measurements and test totals below refer
+to the stage described here, not the current full-suite count.
+
+Everything below was measured or reproduced during the implementation stage. Where a number comes from a local code-path measurement rather than a
 real model, it says so.
 
 ---
@@ -242,7 +244,7 @@ reports 106 modules with intact imports; `npm audit` 0.
 4. **The burst guard is in-memory.** A restart forgets counters; that is
    acceptable for a 10-second window and avoids a persistence dependency.
 5. **Only the text path is covered.** Slash commands are bounded by their own
-   per-user cooldowns (PR #28), not by this guard.
+   per-user cooldowns, not by this guard.
 
 ## 9. What is not verified here
 

@@ -1,132 +1,80 @@
-# Repository hygiene: what a checkout contains, and what history still holds
+# Repository hygiene: public tree and verification boundaries
 
-This page answers one question for a reviewer: **if I take this repository as it
-is, what do I get?** It separates three things that are easy to confuse:
+This page describes what is part of the public KYNTHARA FemBot repository and
+what the repository's automated checks can prove. It does not inventory
+maintainer workspaces or private development systems.
 
-1. the tracked tree — what an archive of a commit contains;
-2. the Git history — what the private repository carries in addition;
-3. the published artefacts — a tag, a release asset, a snapshot.
+## 1. Public tree
 
-## 1. The tracked tree
+The published tree is source-oriented. It contains application code, tests,
+Markdown documentation, JSON fixtures/configuration, PowerShell and shell
+scripts, dependency manifests, the licence and the CI workflow.
 
-`git ls-files` is the definition. At the time of writing it holds the source, the
-tests, the documentation, `package.json`, `package-lock.json`, `.env.example`,
-`.github/workflows/ci.yml` and the helper scripts. It contains:
+The tree is not intended to contain:
 
-| Category | Status |
+| Category | Expected state |
 | --- | --- |
-| Binaries, images, archives | none |
-| Databases, logs, coverage output | none |
-| `.env`, `env.txt`, `secrets.json`, `*.pem`, `*.key` | none — all git-ignored |
-| `.npmrc` | not tracked, and no registry token is configured |
-| Personal home directories | none |
-| Discord user, guild or channel IDs | none; tests use synthetic snowflakes such as repeated digits |
-| Email addresses | documentation examples (`example.com`), the GitHub noreply address and two allow-listed CDN fixture hosts |
-| IP addresses | RFC 1918 ranges only, where the SSRF guard and its tests need them |
-| Credentials in examples | none — `.env.example` ships every secret as an empty value |
+| Runtime configuration | Only `.env.example`; no live `.env` or `env.txt` |
+| Credentials | No Discord tokens, API keys, private keys or embedded basic-auth URLs |
+| Runtime state | No databases, memory stores, logs or research workspaces |
+| Generated output | No benchmark reports, evaluation output, coverage or build directories |
+| Dependencies | No `node_modules/` or vendored dependency tree |
+| Archives and binaries | No ZIP/TAR archives, executables, native libraries or generated model files |
+| Personal data | No real Discord exports, personal home paths, screenshots or private transcripts |
 
-`.gitignore` is the first line of defence: `.env`, `.env.*` (except
-`.env.example`), `env.txt`, `secrets.json`, `*.pem`, `*.key`, `*.db`, `*.sqlite*`,
-`*.log`, `*.zip`, `*.tar*`, `*.tgz`, `data/`, `node_modules/`, `coverage/` and the
-editor noise files are excluded by name, not by habit.
+`.gitignore` excludes local configuration, databases, logs, archives, generated
+reports, dependency directories and editor noise. Ignore rules prevent future
+accidental additions; they do not remove a file that has already been committed.
 
-## 2. The scan that enforces it
+## 2. Automated checks
 
 ```bash
-npm run check:secrets                 # the tracked tree (part of npm run check)
-node scripts/check-secrets.js --json  # machine-readable
-node scripts/check-secrets.js --all-history   # history, report only
-node scripts/check-secrets.js --selftest      # detection rules against canaries
-```
-
-Thirteen rules cover Discord bot tokens and webhooks, Google API keys, GitHub,
-OpenAI, Slack and AWS credentials, private-key blocks, URLs with embedded basic
-auth, credential-looking assignments, Windows and POSIX home paths and personal
-email addresses.
-
-Three properties make the scan worth trusting rather than merely present:
-
-- **It scans binary files too.** A file with NUL bytes is decoded a second time
-  as Latin-1, so a token inside a `.png` or a minified bundle is still one
-  contiguous match. A scanner that skips "binary" content is the blind spot that
-  lets such a file through.
-- **Its own rules are tested on every run.** The canary self-test assembles token
-  shapes at runtime and fails the build if a rule stops matching, or if a benign
-  sample (an empty `.env.example` line, a `process.env` reference, a
-  `C:\fembot` install path, an `example.com` address) starts matching.
-- **It never prints what it found.** A finding is a file, a line, a rule name, a
-  length and a twelve-character SHA-256 prefix. That is enough to locate the
-  value in an editor and to compare two runs, and it is safe to paste into a
-  review, a log or a chat.
-
-The allowlist (`scripts/secret-scan-allow.json`) is empty. It exists so that a
-genuine exception can be recorded *by fingerprint*, which means editing the value
-invalidates the exception and a leftover entry is reported as stale. An
-allowlist without fingerprints is a mute button; this one is not.
-
-## 3. What history still holds (cannot be fixed without a rewrite)
-
-The private history is the working record and is deliberately **not** rewritten.
-The scan reports the following, and this page states it plainly so nobody
-discovers it later:
-
-| Finding | Where | Effect on this build |
-| --- | --- | --- |
-| An early `env.txt` with a Discord bot token (72 characters) | one blob in history | the owner revoked that token; the file is not in any current tree |
-| A personal Windows home path | an old `README.md`, an old `QUICKSTART.md`, and the archived `uwu-bot-source.zip` in history | not in the current tree |
-| `v1.0.0` tag and the `FemBot-Clean` release with one zip asset | GitHub releases | the tag points at an early commit, not at `main`; the asset is not part of this build |
-| Synthetic test fixtures: placeholder emails, a `TESTKEY…` Google-key shape, repeated-digit Discord ids | deleted test files and history | test data, not credentials |
-
-Rotation, not deletion, is the remedy for anything that was ever live — a deleted
-file is not a rotated secret. The owner-side checklist lives in
-[`PUBLIC-RELEASE.md`](PUBLIC-RELEASE.md).
-
-## 4. What the scan cannot see
-
-- **Compressed and encrypted content.** A zip inside history is opaque to
-  plaintext matching. The historical `uwu-bot-source.zip` was opened locally
-  during the review: it contains source and the old README with the personal
-  path, and no configuration file or token. That conclusion is from inspection,
-  not from the scanner.
-- **A secret assembled at runtime** from fragments, environment variables or
-  string concatenation. Nothing in the tree does this, but a pattern matcher
-  would not catch it if it did.
-- **Release assets downloaded from GitHub.** The scanner reads the repository,
-  not the release. The `v1.0.0` asset is out of this build's scope; the owner
-  should treat it as an early artefact and delete it when convenient.
-- **The owner's local `.env`.** It is never read by any check, and no check
-  writes to it.
-
-## 5. Reproducing the review
-
-```bash
-git clone <private-repository-url>    # private: authentication and access required
-cd <private-repository-name>
-git checkout <sha>
-npm ci
-npm test
-npm run check
-npm audit
+npm run check:secrets
+node scripts/check-secrets.js --json
 node scripts/check-secrets.js --all-history
+node scripts/check-secrets.js --selftest
 ```
 
-The same sequence runs on an extracted archive. Both tree checks
-(`check-english-only.js` and `check-secrets.js`) fall back to walking the
-directory when it is not a Git repository, with the same exclusions the index
-would have applied (`node_modules`, `data`, `coverage`, `.git`), so a ZIP can be
-verified before it is handed to anyone:
+The secret scanner checks the tracked tree for known credential shapes,
+private-key blocks, credential-looking assignments and personal paths. Its
+self-test exercises synthetic canaries. Findings are reported by file, line,
+rule and a value fingerprint/length; the scanner is designed not to print the
+matched secret itself.
 
-```bash
-unzip <repository>-<sha>.zip && cd <repository>-<sha>
-npm ci
-npm test
-npm run check          # syntax, imports, English-only, secret scan
-npm audit
-```
+The English-only checker enforces English developer-maintained text while
+allowing documented runtime language data in the specific files listed in
+`scripts/english-only-exceptions.json`. It is a review gate, not a guarantee
+that every string in the application is suitable for every language.
 
-`--root <dir>` points either check at a checkout other than the current
-directory; `--root=<dir>` is accepted too.
+## 3. What the checks do not prove
 
-`--all-history` needs a repository, because the question it answers is about
-commits. On an extracted archive there are none to read, which is the point of
-the archive.
+- A clean tracked-tree scan does not inspect untracked local files, a running
+  deployment's environment, external logs, hosted secrets or third-party
+  service accounts.
+- Pattern matching cannot detect every secret assembled dynamically or every
+  proprietary value encoded or encrypted in an arbitrary format.
+- Git scans do not inspect files stored outside the repository or data held by
+  third-party services.
+- Dependency audit results are tied to the lockfile and the advisory database
+  available when the audit runs.
+- A passing secret scan does not prove the application is free of security
+  vulnerabilities.
+
+The public repository's history begins with its isolated publication snapshot.
+That is a property of this repository only; it is not a statement about the
+contents or security of any separate local or hosted environment.
+
+## 4. Review checklist for changes
+
+Before merging or publishing a change, review:
+
+1. the complete diff and all newly added files;
+2. whether any sample value is a real identifier, credential or personal detail;
+3. whether new runtime files need an entry in the English-only exception list;
+4. whether generated files, logs, local databases or personal benchmark output
+   have been added;
+5. the output of `npm test`, `npm run check` and `npm audit`;
+6. the resulting public tree and any release assets.
+
+For the source snapshot and release policy, see
+[PUBLIC-RELEASE.md](PUBLIC-RELEASE.md).

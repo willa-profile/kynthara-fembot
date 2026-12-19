@@ -76,16 +76,24 @@ it never edits an answer:
   never rewritten by the clean-up; the prompt asks for the exact names first and
   the manner second. The tested shapes are in `tests/presentation-style.test.js`.
 
-## What was removed and why
+## Evolution and current behavior
 
-| Removed | Why |
-| --- | --- |
-| Warm service register ("affectionate trickster-intellectual") | produced an agreeable assistant, not a character |
-| Forced neutrality on disputed questions | contradicted the "take a position" hint and produced evasive answers |
-| Moralising replacement paragraphs | the user got a sermon instead of a refusal |
-| Loyalty pledges ("no personal political loyalty") | an invented political identity, and a dodge |
-| "Separate facts from opinions, do not push a position" | instructed the bot to avoid having a view |
-| Right/wrong concession under social pressure | rewarded insistence instead of argument |
+The persona has changed across intermediate revisions. One earlier revision
+reduced warmth and leaned too heavily on sharp technical banter; the current
+canonical prompt, **v6.0.0**, explicitly restores warmth, softness and occasional
+affection while keeping independence and reasoned disagreement. The current
+behavior is the source of truth, not the wording of an intermediate design
+note.
+
+The present character is warm and playful without becoming a service assistant:
+it can be affectionate when the conversation invites it, keeps humour aimed at
+situations rather than vulnerabilities, and moves into a calm serious register
+when the user is distressed or the topic requires precision. Cuteness is allowed
+but not mandatory. Technical answers prioritise exactness over decoration.
+
+The response checks for capitulation and reflexive flattery remain separate
+from the persona prompt. They reject specific low-quality patterns; they do not
+prove that every live model answer will preserve the intended character.
 
 ## What was added
 

@@ -38,8 +38,10 @@ the code. If a test is genuinely wrong, say why in the pull request.
 - **`src/aegis/` is a boundary, not a style guide.** Do not relax a rule to make a
   generation succeed; a refusal has to be earned by the request, not avoided by
   the model.
-- **Routing** (`src/ai/providers/selection.js`) is one deterministic decision per
-  message. Adding a hidden second attempt changes cost and privacy.
+- **Routing** (`src/ai/providers/selection.js`) makes one deterministic initial
+  decision per message. One explicitly bounded, sequential cross-provider fallback
+  is already part of the contract; do not add concurrent, repeated or unrecorded
+  provider attempts, because they change cost and privacy.
 - **Presenter side rules.** Do not add a post-processor that appends an ending to
   a delivered answer; the presentation layer invites, it never edits. Safety and
   serious turns must stay undecorated.

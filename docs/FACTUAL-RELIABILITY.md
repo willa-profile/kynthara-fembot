@@ -1,16 +1,17 @@
-# Factual reliability and hallucination detection — PR #17
+# Factual reliability and bounded evidence checks
 
-## Baseline and concrete reproduction
+## Regression basis
 
-Remote branch HEAD was `aa6523ae0767fb0bd30b23bca23fa5960017bdef`. On entry, the sandbox's HEAD/index were at the old base while the working tree already contained the newer layout. Every remote-tracked file was byte-compared to that remote commit: **zero mismatches**. Only then were HEAD/index aligned with `git reset --mixed`; no working files were restored, removed or overwritten. The work started from a clean tree.
-
-Loading the old `aa6523a` response-policy implementation and calling its production `evaluateReply` with substantive/factual intent accepted all three of these fabricated answers as `{ok: true}`:
+The factual checks are application-level guards, not a second language model.
+The regression cases cover fabricated definitions that the earlier text-only
+acceptance path did not distinguish from plausible answers:
 
 - "Mark Rober is a 19th-century English historian and philosopher."
 - "GULOADER is a critical Windows bootloader vulnerability."
 - "LARP is a network protocol: Local Area Routing Protocol."
 
-This reproduces an application-validation defect without claiming to reproduce Discord/Qwen generation.
+These are explicit test inputs used to exercise the old acceptance behavior;
+they are not presented as a fresh live-model transcript.
 
 ## Production path and root causes
 
@@ -71,7 +72,7 @@ A historical NASA URL redirected to a generic page; the attempted USHMM Führer 
 
 KnowledgeEngine already fetches a bounded number of known documentation URLs (Python, Node, Discord.js, Ollama), stores short excerpts with fetch dates, respects offline/settings and formats them as untrusted data. This is **not** a universal web search or fact oracle. Private memory is explicitly user testimony, not a factual source. This change reuses those source records and small maintained anchors; no cloud AI, accounts, API keys, paid services, external dependencies or model downloads.
 
-Unchanged: qwen3.5:4b/model selection, canonical character prompt, memory schema/privacy, context selection, PR16 generation budgets, PR17 queue/admission/timeouts/warmup and contextual safety rules. No autonomous expansion beyond this factual-validation stage.
+Unchanged by this factual-validation work: the qwen3.5:4b default, canonical character prompt, memory schema/privacy, context selection, generation budgets, queue/admission/timeouts/warmup and contextual safety rules. No autonomous expansion beyond the factual-validation scope.
 
 ## Validation and remaining limits
 
@@ -79,4 +80,4 @@ Local `npm run check` passed on Node **24.15.0** and **26.13.1**. Focused suite:
 
 Deterministic tests cover acceptance/rejection decisions, curated answer obligations, ordered OWASP categories, negation, numeric/operator/subject changes, unsupported dates and category swaps even with correct keywords, missing evidence/empty extraction, conflicting text, conditional ambiguity, unverified research, conversational acceptance, fallback diagnostics and timeout honesty. Older expectations were updated only where contract intentionally changed: exact source support rather than overlap, explicit polarity conflict rather than arbitrary different versions, and richer critic results rather than bare `{ok:true}`.
 
-**Not verified:** live Qwen3.5 4B generations, Discord delivery, user's Ollama performance or arbitrary factual correctness. Regex/concept obligations are bounded, not semantic proof; correct paraphrases can be rejected and invented claims/names outside covered concepts can escape. Exact source matching loses recall and cannot establish that a source is trustworthy or true; an erroneous quoted source can still match. Dates/operators within scope are checked, but no general named-entity/numeric hallucination detector is claimed. Real model knowledge/calibration cannot be repaired solely by these guards. No extra user testing marathon is requested. PR #17 must remain open and unmerged.
+**Not verified:** live Qwen3.5 4B generations, Discord delivery, deployment-specific Ollama performance or arbitrary factual correctness. Regex/concept obligations are bounded, not semantic proof; correct paraphrases can be rejected and invented claims/names outside covered concepts can escape. Exact source matching loses recall and cannot establish that a source is trustworthy or true; an erroneous quoted source can still match. Dates/operators within scope are checked, but no general named-entity/numeric hallucination detector is claimed. Real model knowledge/calibration cannot be repaired solely by these guards. No extra deployment test cycle is implied by these deterministic checks. Consult current CI and deployment measurements for current status.

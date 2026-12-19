@@ -104,11 +104,9 @@ attempt" of the engine. The first requests may include a cold model load.
   carries machine errors; the reviewer adds substantive reasons to the report
   copy or the table.
 - The engine `ms` is the whole pipeline turn; the sum of attempt times is not the
-  whole latency. Engine memory is now in-process and isolated per suite; the
-  earlier PR #11 reports were captured with memoryEnabled=false and a test
-  speaker name. That protocol change matters when comparing. Engine parameters
-  can differ from raw because of production routing. This compares two modes of
-  the current version; it does not measure a gain over PR #10.
+  whole latency. Engine memory is isolated per suite. Engine parameters can
+  differ from raw because of production routing. This compares two modes of the
+  current version; it does not measure a gain over an earlier implementation.
 
 ## Manual table: fill in separately for engine and raw
 

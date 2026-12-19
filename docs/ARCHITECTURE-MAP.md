@@ -21,6 +21,9 @@ Core        │ src/ai/reply-engine.js (request lifecycle)  │
 AI    │ src/ai/        │ │ src/generator│ │ src/knowledge/  │
 Layer │ ollama.js      │ │ (fallback    │ │ (local RAG)     │
       │ modelManager   │ │  templates)  │ │                 │
+      │ providers/     │ │              │ │                 │
+      │ selection+     │ │              │ │                 │
+      │ gemini.js      │ │              │ │                 │
       └───────┬────────┘ └─────────────┘ └─────────────────┘
               │
       ┌───────▼──────────────────────────────────────────┐
@@ -60,7 +63,7 @@ Infra   │ src/config/settings.js (validated at startup),   │
 | --- | --- | --- |
 | **Discord Core** (`index.js`, `bot.js`, `commands/`) | gateway events, slash commands, interaction replies, shutdown | contain reply logic or policy |
 | **Application Core** (`core/engines.js`, `ai/reply-engine.js`) | request lifecycle, routing, budgeting, retries, error propagation | hardcode policy decisions or prompt text |
-| **AI Layer** (`ai/ollama.js`, `ai/modelManager.js`) | HTTP to Ollama, timeouts, cancellation, model selection | decide what is safe to say |
+| **AI Layer** (`ai/ollama.js`, `ai/modelManager.js`, `ai/providers/`) | local Ollama transport, optional Gemini transport, deterministic provider selection, timeouts and cancellation | decide what is safe to say |
 | **Personality** (`personality/`) | character, tone hints, response-quality policy, ethical wording | grant permissions, evaluate risk |
 | **AEGIS** (`aegis/`) | risk decisions, output validation, tool-argument validation, agent/KYNTHARA guards | write the persona or a moral lecture |
 | **Context & Memory** (`core/engines.js` memory, `knowledge/`, `storage/`) | history, persistence, retrieval, retention bounds | make policy decisions |

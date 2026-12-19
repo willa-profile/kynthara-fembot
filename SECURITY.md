@@ -45,30 +45,28 @@ and the version or commit you tested.
 
 ## What is known and accepted
 
-- **The private development history contains an early configuration file with a
-  Discord bot token.** The token was revoked by the owner. The file is not in the
-  current tree, and the public release is a fresh single-commit snapshot that
-  does not inherit the private history — see
-  [`docs/PUBLIC-RELEASE.md`](docs/PUBLIC-RELEASE.md). Git history is not rewritten.
-  `npm run check:secrets -- --all-history` lists the affected blobs by rule name,
-  fingerprint and length; it never prints the value.
-- **Early documentation and an archived source zip in that same history quote a
-  personal Windows home path.** The path appears in an old README and in
-  `uwu-bot-source.zip`, both reachable from history and from the `v1.0.0` tag.
-  Neither is in the current tree. Deleting them would mean rewriting history,
-  which this project does not do; treat the private history as private.
-- **The current tree is clean by construction, not by promise.** `npm run check`
-  scans every tracked file — including ones Git treats as binary — for token
-  shapes, private-key blocks, credential assignments and personal paths, and it
-  fails on a finding. The scan is verified on every run against synthetic
-  canaries, so a rule that silently stops matching fails the build instead of
-  reporting "clean".
-- **Cloud mode sends selected turns to Google.** That is the documented function
-  of the feature, not a leak; it is off by default and requires two explicit
-  switches.
+- **No live credentials belong in this repository.** The public tree is checked for
+  token-shaped values, private-key blocks, credential assignments and personal
+  paths. The scan is a defence-in-depth control, not a substitute for rotating a
+  credential that may have been exposed elsewhere.
+- **The public repository is an isolated source snapshot.** Its Git history does
+  not include the development workspace history. This says nothing about files,
+  logs or credentials in a maintainer's separate machines, deployments or
+  external services.
+- **The current-tree check is reproducible.** `npm run check` scans tracked
+  files, including binary content, and exercises synthetic canaries so that a
+  broken detector fails the check rather than silently reporting clean.
+- **Cloud mode changes the data boundary.** When Gemini is enabled, the current
+  turn, system instructions, the requesting user's recent turns, and context
+  selected by the reply pipeline may be sent to Google. Depending on the route,
+  that context can include user-scoped recalled memory and retrieved source
+  excerpts. The data tier and Google's current terms determine how Google may
+  process and retain it; unpaid quota can be used for product improvement and
+  human review. Do not send sensitive or confidential material through unpaid
+  quota. See [Google's Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms).
 - **Local models are imperfect.** A wrong fact, an awkward tone or an answer
-  that ignores an instruction is a quality bug, not a security report — unless it
-  crosses one of the boundaries above.
+  that ignores an instruction is a quality bug, not automatically a security
+  report — unless it crosses one of the boundaries above.
 - **`/research` runs a local OpenCode CLI in an isolated workspace.** It is
   opt-in, allow-listed by user ID and bounded by its own timeouts; a report about
   the third-party CLI itself belongs to that project unless FemBot passes it
@@ -95,7 +93,7 @@ npm ci
 npm test          # deterministic suite, no network, no model, no key
 npm run check     # syntax, import integrity, English-only tree, secret scan
 npm audit
-node scripts/check-secrets.js --all-history   # report-only: what history still holds
+node scripts/check-secrets.js --all-history   # report-only scan of this repository's reachable history
 ```
 
 `check-secrets.js` prints a finding as `file:line`, the rule name, whether it is a

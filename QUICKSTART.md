@@ -78,7 +78,7 @@ npm start
 
 ## Optional features
 
-- Local AI: install Ollama and run `ollama pull qwen2.5:1.5b`. Without Ollama
+- Local AI: install Ollama and run `ollama pull qwen3.5:4b` (or install another supported model). Without Ollama
   the bot uses its built-in rule engine.
 - `/research`: needs a local OpenCode 2 installation and a non-empty
   `OPENCODE_RESEARCH_ALLOWED_USER_IDS` list.

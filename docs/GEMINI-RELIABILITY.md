@@ -7,19 +7,18 @@ layer are unchanged by it.
 
 ## The evidence
 
-The owner's Google AI Studio project showed, over 28 days, 62 requests,
-86 946 input tokens and 3 364 output tokens, with two classes of error in the
-log:
+The cloud transport has to distinguish provider overload from a client-side
+disconnect. The failure classes this document covers are HTTP 503
+(`ServiceUnavailable`) and HTTP 499 (`Client Closed Request`). A 503 can be a
+transient provider failure; a 499 usually means the requesting client closed
+the connection before the response completed. The implementation records these
+as different outcomes so retry logic does not turn a caller cancellation into
+another provider request.
 
-- `503 ServiceUnavailable` — "the model is overloaded or the service is
-  temporarily unavailable";
-- `499 Client Closed Request` — a status the *client* produces, meaning the
-  connection was closed before the answer was written.
-
-62 requests in 28 days is roughly two per day: this is not a bot in a retry
-storm. An average of ~1 400 input tokens per request matches the routing design
-(the cloud sees knowledge questions, not every message), so the volume itself is
-not the anomaly. The errors are.
+The historical examples that motivated this work are not published as private
+account-usage statistics. The reproducible evidence in this repository is the
+test suite: fake HTTP responses, loopback transport tests, injected clocks and
+assertions over the resulting diagnostics.
 
 ## Root causes
 
@@ -117,6 +116,33 @@ not changed here.
 - Live provider latency, throughput and error rates. All tests use synthetic
   HTTP servers and injected clocks; none of them is a live measurement and none
   is presented as one.
+
+## Google data handling and eligibility
+
+This client sends a request to Google's Gemini API; it does not send a
+`store: false` parameter, and stateless request construction is not a promise
+that Google retains no data. Under Google's Additional Terms effective
+23 March 2026:
+
+- Unpaid Services, including unpaid Gemini API quota, may use submitted prompts
+  and responses to improve Google products; human reviewers may read, annotate
+  and process them. Google explicitly says not to submit sensitive, confidential
+  or personal information to Unpaid Services.
+- For Paid Services, prompts and responses are not used to improve Google
+  products, but Google may log them for a limited period for safety, abuse
+  prevention and legal or regulatory requirements. Gemini API access is
+  classified as Paid only when the Cloud Project has an active billing account.
+- API users must be at least 18. API clients must not be directed to or likely
+  to be accessed by under-18s. The terms describe the API as intended for
+  professional or business development, not consumer use. API clients offered
+  in the EEA, Switzerland or UK must use Paid Services.
+
+The operator is responsible for checking the current terms, available region
+and actual billing state before enabling the cloud provider. The application
+does not infer whether a key is on an unpaid or paid tier and does not enforce
+the age/region requirements.
+
+Primary source: [Gemini API Additional Terms of Service](https://ai.google.dev/gemini-api/terms).
 
 ## Tests
 

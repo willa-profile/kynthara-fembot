@@ -2,11 +2,11 @@
 
 ## Deployment decision and baseline
 
-PR13 was reviewed with green Node 24/26 CI and merged as `1ff441b`. This stage starts from that main commit and keeps its concurrency and private-memory controls. No new model research was performed.
-
-Target: Ollama **0.40.18** as reported by the owner, Windows 11, i5-1235U, 16 GB RAM, Iris Xe, no NVIDIA. Primary is **`qwen3.5:4b`**. The supported list is exactly the five existing models: Qwen3.5 4B/0.8B, Qwen2.5 1.5B, MiniCPM5 Heretic 2B Q4_K_M, Gemma3 Abliterated 1B. The two uninstalled PR13 research candidates were removed from the allowlist and slash choices. No pull/delete/download operation was added or executed.
-
-Fresh defaults now point to Qwen3.5 4B consistently in settings, the Ollama client and ModelManager. **Existing persisted selections and explicit environment configuration still win**: this is not an automatic migration. `/model current` reports actual selection and last successful generation; `/model set qwen35-4b` remains the existing explicit switch. No `.env`, tokens or secrets were edited.
+The local conversation path defaults to `qwen3.5:4b`. The model allowlist and
+aliases are maintained in `src/ai/modelManager.js`; the list in this document
+is explanatory and may change with that source file. Existing persisted model
+selections and explicit environment configuration take precedence over the
+default. This is not an automatic migration of a deployment's selected model.
 
 ## What changed and why
 
@@ -45,7 +45,7 @@ This does not add a code execution tool. Returned code is untrusted model output
 
 ### Gradual memory without a second model extracting imagined facts
 
-Existing PR13 SQLite/FTS5 memory, ID-based view/correct/delete, revision chains and owner scope remain. Extended conservative capture of **user-stated** projects, interests, plans, tasks, decisions and explicitly deferred topics in RU/EN, in addition to the explicit `remember` command in either language. It reads only the current user's own text, not generated answers. For example:
+Existing earlier SQLite/FTS5 memory, ID-based view/correct/delete, revision chains and owner scope remain. Extended conservative capture of **user-stated** projects, interests, plans, tasks, decisions and explicitly deferred topics in RU/EN, in addition to the explicit `remember` command in either language. It reads only the current user's own text, not generated answers. For example:
 
 - `I am working on the Signal project, doing the import`
 - `I am interested in astronomy`
@@ -56,7 +56,7 @@ Named first-person project declarations get a stable per-user project key. A lat
 
 Relevant private retrieval now applies to casual chat and opinions as well as questions: previously the casual route disabled memory altogether. It is still query-dependent, owner-scoped, and capped by `MEMORY_RECALL_LIMIT`, not dumped into every prompt. Records at least 30 days old carry an age note rather than silently being asserted as current. Age is not proof a preference expired; no automatic deletion based on age was added. No semantic summarizer claims to know when an open topic is resolved.
 
-Public user statements may remain in shared channel history because they were spoken publicly; **private retrieved memory and replies derived from it do not enter another author's prompt**. PR13 provenance propagation, correction/deletion controls, actual revision/FTS/audit deletion and in-flight invalidation are preserved. Deletion cannot retract Discord messages, backups or another participant's public quotations.
+Public user statements may remain in shared channel history because they were spoken publicly; **private retrieved memory and replies derived from it do not enter another author's prompt**. earlier provenance propagation, correction/deletion controls, actual revision/FTS/audit deletion and in-flight invalidation are preserved. Deletion cannot retract Discord messages, backups or another participant's public quotations.
 
 ## Performance and resource accounting
 
@@ -74,10 +74,10 @@ The existing Windows fixtures and regression tests continue to cover observed `U
 
 New fixed-transport dialogue tests cover greeting/reaction context, neutral language continuation, mixed RU/English technical language, an eight-turn topic-switch/return conversation, old assistant replies, complete-pair budgets, live follow-up admission, automatic project updates, owner isolation, opinion acceptance, repeated acknowledgments, and code preservation. They deliberately describe themselves as orchestration tests, not model intelligence scores. Existing SQLite reopen, deletion-during-generation, queue and privacy tests remain.
 
-Live preflight in this sandbox: `GET http://127.0.0.1:11434/api/tags` failed with connection refused. **No real Qwen3.5 4B answer, Ollama 0.40.18 compatibility run, new humor/disagreement transcript, hallucination rate or i5 resource benchmark was obtained.** No substitute model or simulated live report was used. The user's main qualitative success criteria cannot honestly be certified by passing these tests.
+**No real Qwen3.5 4B answer, host-specific Ollama compatibility run, new humor/disagreement transcript, hallucination rate or hardware benchmark is included in this implementation record.** No substitute model or simulated live report is presented as a real run. The user's main qualitative success criteria cannot honestly be certified by passing these tests.
 
 Remaining Qwen limitations include hallucination, weak subtle-reference resolution, inconsistent sarcasm and factual calibration, language drift, and failure on long/multistep reasoning. The reduced core and corrected orchestration remove application obstacles; they do not upgrade the model's weights or provide independent fact-checking. Existing scoped factual constraints/checks remain limited heuristics, not a universal truth engine.
 
 ### Validation result
 
-Final local suite: **593/593 passed** on Node 24.15.0 and Node 26.13.1. `npm run check` and `git diff --check` passed; `npm audit --omit=dev` reported **0 vulnerabilities**. The PR's GitHub CI checks run the same suite on both supported Node lines. These counts are regression coverage, not a conversation-quality rating.
+Final local suite: **593/593 passed** on Node 24.15.0 and Node 26.13.1. `npm run check` and `git diff --check` passed; `npm audit --omit=dev` reported **0 vulnerabilities**. The GitHub CI workflow runs the repository's current configured checks on both supported Node lines. These counts are regression coverage, not a conversation-quality rating.

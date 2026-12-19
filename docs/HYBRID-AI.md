@@ -294,33 +294,52 @@ answer is never presented as the cloud model's. When the local model fails too,
 the ordinary honest failure message is used — the fallback line is not stacked
 on top of it.
 
-## Privacy
+## Data sent to Gemini and privacy boundaries
 
-What the cloud provider receives for one answer:
+For a cloud-routed turn, the request can contain:
 
-1. the system prompt — the same instructions the local model gets;
-2. the current user's own turns in this channel and FemBot's replies to them;
-3. the current message;
-4. validated retrieval fragments, when Web Intelligence ran for this message.
+1. the canonical system prompt and per-request instructions;
+2. the current user's message;
+3. that user's own recent conversation turns, selected from the channel history;
+4. user-scoped recalled memory when the current route retrieves it;
+5. relevant excerpts from the configured local knowledge source layer and
+   Web Intelligence results when those sources were retrieved for the turn.
 
-What it never receives: other participants' messages (history is scoped by
-author for cloud requests), other channels, local documents, `.env` contents,
-keys, or the owner's private memory entries. Request bodies are never logged;
-the debug line records character counts and token counts only.
+The presence of user-scoped recalled memory is important: this is not a
+"message-only" export. A memory record associated with the requesting user may
+be included in the cloud prompt when the reply pipeline retrieves it. Other
+participants' channel messages and other users' memory are not included in the
+cloud history. The Local Agent Core's tool results remain on the local path;
+tool eligibility takes precedence over a cloud selection.
 
-## Web Intelligence
+The API key is sent separately to Google in the `x-goog-api-key` HTTP header.
+It is not included in prompt content, user-facing replies or application
+diagnostics. No request body is logged by this client.
 
-Retrieval is not replaced and not driven by the cloud model. The order is the
-one PR #31 established: route → retrieve → validate → rank → build the block →
-generate → cite. Two additions:
+### Google's service tier determines data handling
 
-- **Relevance gate.** Evidence whose citations share no term with the user's own
-  request is withheld: it does not enter the prompt and produces no footer. This
-  is a coarse term check, not semantic verification, and it is provider-blind.
-- **Citations still pass through AEGIS.** A withheld or replaced answer never
-  carries a footer; the footer is built from the validated citation list, never
-  from model text.
+The application does not send `store: false` and does not control Google's
+retention policy. Under the [Gemini API Additional Terms of Service](https://ai.google.dev/gemini-api/terms)
+(effective 23 March 2026):
 
+- With **Unpaid Services** (including unpaid API quota), Google may use prompts
+  and responses to improve its products; human reviewers may read, annotate and
+  process them. Do not submit sensitive, confidential or personal information
+  through unpaid quota.
+- With **Paid Services**, Google does not use prompts or responses to improve
+  products, but may log them for a limited period for safety, abuse prevention
+  and legal/regulatory requirements. Gemini API access is classified as Paid
+  only when the Cloud Project has an active billing account.
+- API users must be at least 18; API clients must not be directed to or likely
+  to be accessed by under-18s. The terms describe the API as intended for
+  professional or business development, not consumer use. API clients offered
+  in the EEA, Switzerland or UK must use Paid Services.
+
+The operator must check the current terms, region and billing state before
+enabling Gemini. FemBot cannot determine from a key alone whether a deployment
+is using Unpaid or Paid Services, and it does not enforce the age/region
+requirements. Keep `CLOUD_AI_ENABLED=false` when these requirements or data
+flows are not acceptable.
 ## AEGIS equality
 
 The request decision and the output guard run in the same place for both

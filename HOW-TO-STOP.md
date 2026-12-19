@@ -114,11 +114,14 @@ and the reply-trigger line.
 ## 8. Ollama
 
 Ollama is a separate program and does not make the bot answer. You can leave it
-running. To free memory, unload the model:
+running. To free memory, first see which model is currently loaded, then stop that exact model:
 
 ```powershell
-ollama stop qwen3.5:0.8b
+ollama ps
+ollama stop qwen3.5:4b
 ```
+
+Replace `qwen3.5:4b` with the model name shown by `ollama ps` if you switched models.
 
 To close Ollama completely: right-click the Ollama icon in the tray →
 **Quit Ollama**.

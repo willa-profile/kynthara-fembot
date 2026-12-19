@@ -12,7 +12,7 @@ stderr so the report can be piped into a file.
 ```bash
 node scripts/benchmark.js                       # protocol, no network
 node scripts/benchmark.js --run                 # defaults: qwen2.5:1.5b, 4096 ctx, 3 runs
-node scripts/benchmark.js --run --model qwen3:4b --context 8192 --runs 5 > report.json
+node scripts/benchmark.js --run --model qwen3.5:4b --context 8192 --runs 5 > report.json
 node scripts/benchmark.js --help
 ```
 
@@ -135,7 +135,7 @@ Both appear in `protocol` in the JSON output and in the printed protocol. A
 result quoted without them is not comparable with another run, which is why the
 test suite asserts both fields.
 
-Model identifiers are used exactly as typed: `--model qwen3:4b` is not silently
+Model identifiers are used exactly as typed: `--model qwen3.5:4b` is not silently
 turned into `qwen3` or `qwen3:latest`. The only aliasing applied is that
 `:latest` and the bare name are treated as the same model when the script asks
 `/api/ps` whether the model really left memory, because that is how Ollama

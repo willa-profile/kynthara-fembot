@@ -1,8 +1,15 @@
 # Confident Genius & Coding Intelligence
 
-## Scope and PR status
+## Scope
 
-Primary remains **qwen3.5:4b**, with the same installed five-model allowlist, persisted selection and `.env`. No downloads, cloud API, agents, dependencies or general-purpose command executor. PR15 was still open when this stage began; the implementation extends that **same PR**, without merging it implicitly or creating overlapping PRs. The previous Character Identity stage remains included.
+This is an implementation note for the coding request path. The current source
+code and configuration are authoritative; the test totals below describe the
+specific validation stage recorded in this document, not the current full-suite
+count.
+
+The default model remains `qwen3.5:4b`, with the existing installed-model
+allowlist and persisted selection. This work adds no general-purpose command
+executor, project filesystem access or automatic code execution.
 
 ## 1. Identity: confidence through work
 
@@ -94,11 +101,11 @@ This is an architecture proposal, not a hidden promise the bot can already inspe
 
 New tests directly exercise whitespace/literal preservation, exact attachment bytes and mention settings, whole-block selection, privacy after compaction, prior code/version/error linking, actual Node parser success/failure/non-execution, one syntax repair, and truthful verification notes. Transport replies are fixed fixtures; parser and text/Discord-payload checks execute real application code. This demonstrates concrete tooling/transport improvements, **not a measured improvement in Qwen's solution quality**.
 
-Live Ollama preflight here still returns **connection refused**. Unverified: real Qwen code correctness, root-cause diagnosis, architecture quality, dependencies/API hallucinations, several-turn version awareness, security findings, confident-but-kind character, Windows attachment delivery and parser behavior on the user's machine, Ollama 0.40.18 compatibility, CPU/RAM/latency. No claim of a substantial programming-quality uplift without that evidence.
+No live Ollama generation is claimed by this implementation note. Unverified: real Qwen code correctness, root-cause diagnosis, architecture quality, dependencies/API hallucinations, several-turn version awareness, security findings, confident-but-kind character, Windows attachment delivery and parser behavior on the user's machine, host-specific Ollama compatibility, CPU/RAM/latency. No claim of a substantial programming-quality uplift without that evidence.
 
 The 4B model can produce plausible but wrong code, miss concurrency/security defects, misread omitted context and overstate confidence. Whole-block character budgets cannot fit arbitrary projects. JS syntax success does not prove even one test passes. Actual project execution remains deliberately unavailable.
 
-No new dependencies/models, no increased context, same one-generation/two-waiter admission and bounded repair. New cost: short coding-only guidance, up to 500–700 output tokens for artifact requests, and bounded asynchronous parser processes. No new production RSS/tokens-per-second or i5 speed numbers were measured. The parser is a small temporary compiler invocation, not another heavy model.
+No new dependencies/models, no increased context, same one-generation/two-waiter admission and bounded repair. New cost: short coding-only guidance, up to 500–700 output tokens for artifact requests, and bounded asynchronous parser processes. No new production RSS/tokens-per-second or deployment-specific CPU speed numbers were measured. The parser is a small temporary compiler invocation, not another heavy model.
 
 ### Validation recorded for this change
 

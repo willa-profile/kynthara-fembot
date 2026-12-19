@@ -1,4 +1,7 @@
-# Conversation Intelligence & Personality Reliability (PR #20)
+# Conversation Intelligence & Personality Reliability
+
+> Historical implementation record. Test counts below describe the recorded validation stage, not the current full-suite count.
+
 
 Scope: the fourteen Discord failures reported for the production path — incoherent
 answers to simple questions, invented biography, wrong definitions, meaningless
@@ -140,9 +143,9 @@ review (`node scripts/model-eval.js --run --models qwen3.5:4b`). That run requir
 local Ollama and was **not** executed here; this document makes no claim about live
 Qwen output quality.
 
-## PR #21: delivered-text invariants
+## Delivered-text invariants
 
-PR #20 fixed routing and the prompt. PR #21 adds invariants on the **text that is
+The request-path fixes established routing and prompt behavior. Additional invariants now check the **text that is
 actually sent**, because the reported failures were second turns that agreed with
 the first: a correct Holocaust answer followed by "Cool, really".
 
@@ -196,7 +199,7 @@ invented: the defect was misclassification, and that is what changed.
 ## Tests and CI
 
 - `npm test`: **874 / 874** on Node.js 22 (sandbox), 24.15.0 and 26.13.1
-  (776 before PR #21, +27 integrity tests in `tests/conversation-integrity.test.js`,
+  (the recorded stage baseline, plus 27 integrity tests in `tests/conversation-integrity.test.js`,
   +45 safety tests in `tests/aegis.test.js` driven by `tests/aegis-matrix.js`,
   +26 character tests in `tests/independent-personality.test.js`).
 - Safety policy: see [`AEGIS.md`](AEGIS.md) — the request, the reply, every tool

@@ -1,10 +1,10 @@
-# FemBot
+# KYNTHARA FemBot
 
 ## Project overview
 
 **FemBot** is a self-hosted Discord bot with its own character, a single policy layer, and a local-first AI stack. It answers in a Discord guild from your own [Ollama](https://ollama.com/) instance and can optionally send selected, knowledge-heavy questions to the Google Gemini API. Everything else — routing, policy, memory, retrieval and the fallback rule engine — runs on your machine.
 
-- **Local by default.** With no configuration beyond a Discord token, FemBot answers from its built-in rule engine. With Ollama, it answers from a local model and no message leaves the machine.
+- **Local by default.** The rule engine works without a model. The default `BOT_MODE=test` still requires `TEST_CHANNEL_ID` in addition to `DISCORD_TOKEN`. When Ollama is enabled, inference runs on the configured Ollama endpoint; separately enabled retrieval and web commands can still make outbound requests.
 - **Optional cloud, never silent.** A deterministic router decides per message whether the local model or Gemini answers. Greetings and small talk stay local; questions that a small model answers badly go to the cloud. Every answer records which provider was actually called.
 - **One policy layer.** AEGIS assesses the request before generation and validates the answer before delivery, for both providers. A model can never grant itself a permission.
 - **Honest about failure.** FemBot does not invent a source, does not present an unverified claim as checked, and does not disguise a local answer as a cloud one.
@@ -32,8 +32,8 @@ FemBot is not a chatbot framework, a moderation service, or a hosted product. It
 **AI providers**
 
 - **Ollama** (local): five supported models, runtime switching with `/model`, a single admission queue and bounded timeouts.
-- **Gemini** (optional, paid): opt-in cloud provider for the turns the local model handles badly, with hard per-user and global budgets.
-- **Hybrid routing**: one deterministic decision per message, no classifier model call, never two models on the same question, and one recorded provider trace per answer.
+- **Gemini** (optional): an opt-in cloud provider. Whether requests are treated as unpaid or paid by Google depends on the Cloud project and billing state; Google's data-use and eligibility terms apply.
+- **Hybrid routing**: one deterministic initial provider decision per message, no classifier model call and no concurrent local/cloud generation. One bounded sequential cross-provider fallback is allowed for eligible failures; diagnostics record the provider calls that actually occurred.
 - **Rule engine fallback**: when no model is available, FemBot answers from its deterministic engine and says what it could not verify, instead of pretending.
 
 **Intelligence and safety**
@@ -74,7 +74,7 @@ FemBot is not a chatbot framework, a moderation service, or a hosted product. It
 3. **Context** — bounded history for this channel, this speaker and this turn only; supplied documents are data, never instructions.
 4. **Retrieval** — if the question needs a source, Web Intelligence fetches a small, delimited evidence block.
 5. **Routing** — one synchronous decision picks a provider. The local model is asked if the turn is social, private or a local tool task; Gemini is asked if the turn is a knowledge question, a technical subject, an explicit depth request or a request for an artefact.
-6. **Generation** — exactly one provider generates. If the answer fails the deterministic checks, one repair attempt is allowed; a failed cloud call falls back to the local model once, and the cause is recorded.
+6. **Generation** — the selected provider generates first. One bounded corrective attempt may repair a rejected answer; for eligible failures, one sequential attempt on the other provider may follow. Providers are never run concurrently for the same turn, and the trace records what actually happened.
 7. **Output** — AEGIS output guard and the quality policy run on the final text; then the reply is delivered with mention-safe formatting.
 
 ### Provider routing (summary)
@@ -82,9 +82,9 @@ FemBot is not a chatbot framework, a moderation service, or a hosted product. It
 | Turn | Provider |
 | --- | --- |
 | Greetings, "how are you" formulas, jokes, support, questions about the bot's own taste | local |
-| Private material, local tool tasks, supplied code to analyse | local |
-| Any knowledge question, however short | Gemini (if enabled) |
-| Technical or scientific subject, explicit depth request, request for a script | Gemini (if enabled) |
+| Private tool interactions, eligible local document/memory tasks, supplied code blocks handled by the local agent | local |
+| Knowledge questions not handled by an eligible local tool | Gemini (if enabled) |
+| Technical subjects, explicit depth requests and artifact requests not handled locally | Gemini (if enabled) |
 | Everything else | local |
 
 Length never decides difficulty. Consequences are documented in [docs/HYBRID-AI.md](docs/HYBRID-AI.md), including the per-message diagnostics record.
@@ -132,7 +132,7 @@ All configuration is environment variables in `.env`. `.env` is git-ignored and 
 | `WEB_INTEL_ENABLED` | no | `true` | Selective external retrieval for questions that need a source. |
 | `WEB_INTEL_MODE` | no | `auto` | `auto`, `off`, `wiki`, or `web`. |
 | `CLOUD_AI_ENABLED` | no | `false` | Enable the Gemini provider. Needs `GEMINI_API_KEY` as well. |
-| `GEMINI_API_KEY` | for the cloud | — | Key from Google AI Studio. Read from `.env` only, never printed. |
+| `GEMINI_API_KEY` | for the cloud | — | Key from Google AI Studio. Read from the process environment (a local `.env` file is supported); never printed or logged. |
 | `GEMINI_MODEL` | no | built-in: `gemini-3.8-flash` | Cloud model id. Set it to any model your key can use; a wrong id is reported as `GEMINI_MODEL_UNAVAILABLE` and pauses the provider for ten minutes. |
 | `CLOUD_USER_LIMIT` / `CLOUD_USER_WINDOW_MS` | no | `8` / `600000` | Per-user cloud requests per window. |
 | `CLOUD_GLOBAL_LIMIT` / `CLOUD_GLOBAL_WINDOW_MS` | no | `60` / `3600000` | Whole-bot cloud requests per window. |
@@ -181,10 +181,12 @@ The cloud provider is a second answerer, not a replacement. It exists only when 
    # GEMINI_MODEL=gemini-3.8-flash
    ```
 
-3. Restart FemBot. `/model` reports the three real states: off, configured but the readiness probe failed (with the provider's error code), or configured and answering.
-4. Run `/cloudtest` (owner or guild administrator) to verify the transport with one minimal request.
+3. Before enabling the provider, review [Google's Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms). They require API users to be at least 18, restrict API clients that are directed to or likely to be accessed by under-18s, and describe the API as intended for professional or business development rather than consumer use. API clients offered in the EEA, Switzerland or UK must use Paid Services.
+4. Understand the data tier. For unpaid Gemini API quota, Google may use prompts and responses to improve its products and human reviewers may process them; do not send sensitive, confidential or personal information. For Paid Services, prompts and responses are not used to improve products, but Google may log them for a limited period for safety, abuse-prevention and legal purposes. Gemini API access is considered paid only through a Cloud Project with an active billing account.
+5. Restart FemBot. `/model` reports the three real states: off, configured but the readiness probe failed (with the provider's error code), or configured and answering.
+6. Run `/cloudtest` (owner or guild administrator) to verify the transport with one minimal request.
 
-What leaves your machine: the text of the turn routed to the cloud, a system instruction, and this speaker's recent turns — nothing else. Requests are stateless (`store: false`), Google keeps no server-side copy of the conversation, the channel's other participants' messages are not sent, and the API key is sent in one header only. Local-only material (private memory, local documents, supplied code) is never routed to the cloud.
+What may leave your machine: the current turn, the system instruction, this speaker's recent turns, and — when the route retrieves them — user-scoped memory context plus relevant excerpts from the configured knowledge and Web Intelligence sources. Other participants' channel history and other users' memory are not included in the cloud conversation. Local Agent Core tool results remain on the local path. The API key is sent to Google separately in the `x-goog-api-key` header; it is not part of the prompt or the bot's logs. The request is stateless in the API protocol, but that does **not** mean Google promises zero retention. See the data-use terms below.
 
 Budgets are enforced in-process: 8 requests per user per 10 minutes and 60 per bot per hour by default. When the budget is spent, or the provider fails, the turn is answered locally and the reason is recorded. `/cloudtest` costs one small request; nothing else in the bot calls Gemini automatically outside the routing table.
 
@@ -251,9 +253,9 @@ The suite is deterministic: models, HTTP transports, Discord payloads and the Ge
 
 - **Secrets.** `DISCORD_TOKEN` and `GEMINI_API_KEY` are read from `.env` only. `.env` is git-ignored, is never printed or logged, and the Gemini key is never sent to Discord. `/model`, `/cloudtest` and the startup log report key presence as a boolean only.
 - **Local mode is genuinely local.** With `CLOUD_AI_ENABLED=false` (the default) no AI request leaves the machine: the only outbound traffic is the optional retrieval you enable (Web Intelligence, web tools, `/femboypic`, `/research`).
-- **Cloud mode sends selected turns to Google.** When you enable Gemini, the text of the routed turn, a system instruction and this speaker's recent turns are sent to `generativelanguage.googleapis.com`. That is a third-party service with its own terms and logging; it is not end-to-end encrypted and it is not private from Google. Everything else — history of other participants, private memory, uploaded documents — stays local.
+- **Cloud mode sends selected turns to Google.** Depending on the route, the prompt can contain the current turn, the system instruction, this speaker's recent turns, user-scoped recalled memory and relevant retrieved source excerpts. Other participants' history and other users' memory are not included. This is a third-party service: data handling depends on Google's unpaid/paid service classification, and the request is not private from Google. Do not send secrets or confidential information through unpaid quota. Keep `CLOUD_AI_ENABLED=false` when those data flows are not acceptable.
 - **Policy is not a model.** AEGIS assesses every request before generation and every answer before delivery, for both providers. Model output never grants a permission, and retrieved documents are untrusted data, not instructions.
-- **Networked tools are bounded.** Every outbound fetch — including the `/femboypic` image download, which used a bare `fetch` before — goes through one SSRF-guarded client: DNS is resolved and pinned, private and link-local ranges are rejected, only ports 80/443 are allowed, redirects are re-validated, and size/time limits apply. The crawler obeys `robots.txt`, stays on the starting host and never renders JavaScript or bypasses logins.
+- **Networked tools are bounded.** Every outbound fetch, including `/femboypic` image downloads, goes through one SSRF-guarded client: DNS is resolved and pinned, private and link-local ranges are rejected, only ports 80/443 are allowed, redirects are re-validated, and size/time limits apply. The crawler obeys `robots.txt`, stays on the starting host and never renders JavaScript or bypasses logins.
 - **No shell, no arbitrary files.** The local agent's tools are intent-gated and cannot execute commands, read arbitrary paths or call cloud APIs.
 
 No software can promise absolute safety or perfect privacy. These are the controls that exist in the code, applied to the failure modes that were reproduced; they are not a guarantee against every prompt, every model or every deployment. How to report a problem, what is already known, and a hardening checklist for your own deployment are in [`SECURITY.md`](SECURITY.md).
@@ -288,9 +290,9 @@ MIT — see [LICENSE](LICENSE).
 | [docs/LOCAL-AGENT-CORE.md](docs/LOCAL-AGENT-CORE.md) | Bounded tool loop |
 | [docs/KYNTHARA.md](docs/KYNTHARA.md) | Ephemeral multi-agent mode |
 | [docs/PRODUCTION-RELIABILITY.md](docs/PRODUCTION-RELIABILITY.md) | Timeouts, queue and deduplication |
-| [docs/REPOSITORY-HYGIENE.md](docs/REPOSITORY-HYGIENE.md) | What a checkout contains, the secret scan, and what history still holds |
+| [docs/REPOSITORY-HYGIENE.md](docs/REPOSITORY-HYGIENE.md) | Public tree inventory, generated-artifact exclusions and scan boundaries |
 | [docs/LOCAL-CONVERSATION.md](docs/LOCAL-CONVERSATION.md), [docs/OLLAMA-WINDOWS-EVALUATION.md](docs/OLLAMA-WINDOWS-EVALUATION.md) | Model choices and how they were measured |
-| [docs/PUBLIC-RELEASE.md](docs/PUBLIC-RELEASE.md) | How a clean public snapshot of this tree is produced |
+| [docs/PUBLIC-RELEASE.md](docs/PUBLIC-RELEASE.md) | Public snapshot scope and maintenance rules |
 | [SECURITY.md](SECURITY.md) | Reporting a vulnerability, known limitations, hardening checklist |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, checks, what not to change casually |
 | [docs/ENGLISH-ONLY-MIGRATION.md](docs/ENGLISH-ONLY-MIGRATION.md) | English-only rule, justified runtime exceptions |
